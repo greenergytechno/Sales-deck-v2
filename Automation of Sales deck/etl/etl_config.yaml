@@ -1,0 +1,1016 @@
+# =============================================================================
+# ETL CONFIGURATION  —  sales_dashboard
+# =============================================================================
+# How to adapt when the Excel changes:
+#   • Column renamed?      → add old name to `aliases` list for that field
+#   • Column moved?        → nothing to do (columns matched by name, not position)
+#   • New sheet added?     → add a new entry under `sheets:`
+#   • Sheet renamed?       → update `sheet_name` (keep old name in `sheet_name_aliases`)
+#   • Header moved?        → change `header_detection.strategy` or `keyword`
+#   • New required field?  → add to `columns` with appropriate `transform`
+# =============================================================================
+
+database:
+  # Set via environment variable DB_URL or fill here
+  url: "${DB_URL}"          # e.g. postgresql://user:pass@host:5432/salesdb
+  schema: "public"
+  connect_timeout: 10
+  pool_size: 5
+
+file_watcher:
+  # Folders to watch for new Excel drops (multiple supported)
+  watch_paths:
+    - "${WATCH_FOLDER}"     # set via env var
+    - "."                   # also watch current directory
+  file_patterns:
+    - "*.xlsx"
+    - "*.xls"
+  recursive: false          # set true if files can land in subfolders
+
+# =============================================================================
+# SELF-HEALING  —  adapt automatically to schema drift in the uploaded workbook
+# On every upload each sheet is profiled and diffed against a remembered baseline.
+#   • renamed columns      → learned as aliases (overlay; this YAML is never rewritten)
+#   • reordered / moved    → absorbed (columns match by name, not position)
+#   • new columns          → nullable ALTER TABLE ADD COLUMN (executed if DB reachable)
+#   • removed / type-clash → quarantined for review; good sheets still load
+# Learned state lives under state_dir; the baseline under registry_path.
+# =============================================================================
+self_healing:
+  enabled: true
+  # registry_path: "etl/self_healing/registry.json"   # default if omitted
+  # state_dir:     "etl/self_healing/state"            # learned_aliases.json, migrations/, quarantine_log.json
+
+# =============================================================================
+# SHEET DEFINITIONS
+# Each entry describes one sheet → one (or more) target tables.
+# =============================================================================
+sheets:
+
+  # ---------------------------------------------------------------------------
+  - id: sale_data
+    enabled: true
+    sheet_name: "SALE DATA"
+    sheet_name_aliases:               # if sheet gets renamed, add old names here
+      - "SALES DATA"
+      - "Sale Data"
+
+    header_detection:
+      strategy: keyword               # options: keyword | row_number | first_nonempty
+      keyword: "Invoice Number"       # first row containing this text is the header
+      search_rows: 10                 # scan only first N rows
+      fallback_row: 0                 # 0-indexed row to use if keyword not found
+
+    skip_rows_after_header: 0         # data starts immediately after header
+
+    # Map Excel column name → DB column name.
+    # aliases: alternative names the column might have in future versions.
+    columns:
+      - excel: "ItemService"
+        db: "document_type"
+        aliases: ["Item Service", "Inv Type"]
+
+      - excel: "Transaction Number"
+        db: "transaction_number"
+        aliases: ["Trans No", "Txn Number"]
+
+      - excel: "Document Number"
+        db: "document_number"
+        aliases: ["Doc Number", "Doc No"]
+
+      - excel: "Customer/Vendor Code"
+        db: "customer_code"
+        aliases: ["Cust Code", "BP Code"]
+
+      - excel: "Customer/Vendor Name"
+        db: "customer_name"
+        aliases: ["Customer Name", "BP Name"]
+
+      - excel: "Vehicle No"
+        db: "vehicle_no"
+        aliases: ["Veh No"]
+
+      - excel: "Transporter Name"
+        db: "transporter_name"
+
+      - excel: "Billing Address"
+        db: "billing_address"
+        aliases: ["Bill Address"]
+
+      - excel: "State"
+        db: "state"
+
+      - excel: "City"
+        db: "city"
+
+      - excel: "Shipping Address"
+        db: "shipping_address"
+
+      - excel: "PANNo"
+        db: "pan_no"
+        aliases: ["PAN No", "PAN Number"]
+
+      - excel: "GST Number"
+        db: "gstin"
+        aliases: ["GSTIN", "GST No"]
+
+      - excel: "GST Type"
+        db: "gst_type"
+
+      - excel: "Posting Date"
+        db: "posting_date"
+        transform: "date"
+
+      - excel: "Invoice Number"
+        db: "invoice_number"
+        aliases: ["Inv No", "InvoiceNo"]
+
+      - excel: "CustRefNo"
+        db: "cust_ref_no"
+        aliases: ["Cust Ref No", "Customer Ref"]
+
+      - excel: "Document Total"
+        db: "document_total"
+        transform: "numeric"
+
+      - excel: "TransCat"
+        db: "trans_cat"
+
+      - excel: "Terminal"
+        db: "terminal"
+
+      - excel: "Rounding Diff. Amount"
+        db: "rounding_diff"
+        transform: "numeric"
+
+      - excel: "FreightBaseSum"
+        db: "freight_base_sum"
+        transform: "numeric"
+
+      - excel: "Project Code"
+        db: "project_code"
+
+      - excel: "Loc Name"
+        db: "loc_name"
+
+      - excel: "WTax Amount"
+        db: "wtax_amount"
+        transform: "numeric"
+
+      - excel: "ItemCode"
+        db: "item_code"
+
+      - excel: "Dscription"
+        db: "description"
+        aliases: ["Description", "Item Description"]
+
+      - excel: "ItmsGrpNam"
+        db: "item_group_name"
+        aliases: ["Item Group", "ItemGrpName"]
+
+      - excel: "Quantity"
+        db: "quantity"
+        transform: "numeric"
+
+      - excel: "SalUnitMsr"
+        db: "unit_of_measure"
+        aliases: ["Unit", "UOM"]
+
+      - excel: "Price"
+        db: "price"
+        transform: "numeric"
+
+      - excel: "BasicPrice"
+        db: "basic_price"
+        transform: "numeric"
+
+      - excel: "Discount Per"
+        db: "discount_pct"
+        transform: "numeric"
+
+      - excel: "Disc Amount"
+        db: "discount_amount"
+        transform: "numeric"
+
+      - excel: "ChapterID"
+        db: "chapter_id"
+
+      - excel: "Tax Category"
+        db: "tax_category"
+
+      - excel: "AcctCode"
+        db: "acct_code"
+
+      - excel: "Taxable Amount"
+        db: "taxable_amount"
+        transform: "numeric"
+
+      - excel: "Tax Code"
+        db: "tax_code"
+
+      - excel: "Tax Amount"
+        db: "tax_amount"
+        transform: "numeric"
+
+      - excel: "CGSTAMNT"
+        db: "cgst_amount"
+        aliases: ["CGST Amount"]
+        transform: "numeric"
+
+      - excel: "SGSTAMNT"
+        db: "sgst_amount"
+        aliases: ["SGST Amount"]
+        transform: "numeric"
+
+      - excel: "IGSTAMNT"
+        db: "igst_amount"
+        aliases: ["IGST Amount"]
+        transform: "numeric"
+
+      - excel: "Create Date"
+        db: "create_date"
+        transform: "date"
+
+      - excel: "User Name"
+        db: "user_name"
+
+      - excel: "inv val"
+        db: "inv_val"
+        aliases: ["Inv Val", "Invoice Value"]
+        transform: "numeric"
+
+      - excel: "Year"
+        db: "fiscal_year"
+        aliases: ["Fiscal Year"]
+
+      - excel: "Week"
+        db: "week_label"
+
+      - excel: "DAY"
+        db: "day_of_month"
+        transform: "int"
+
+      - excel: "In CR"
+        db: "inv_val_cr"
+        aliases: ["IN CR"]
+        transform: "numeric"
+
+    # Derived columns — calculated in Python, not from Excel
+    derived_columns:
+      - db: "fiscal_year"
+        formula: "fiscal_year_from_date"   # uses posting_date if Year column missing
+        source: "posting_date"
+        only_if_missing: true              # only derive if 'Year' col not found
+
+      # Some real invoices in DB_Sales.xlsx have a blank Invoice Number (e.g.
+      # OMC Ar Invoices). Synthesise a stable key from the transaction /
+      # document number so the NOT NULL + dedup key still hold.
+      - db: "invoice_number"
+        formula: "fallback"
+        sources: ["transaction_number", "document_number"]
+        prefix: "TXN-"
+
+    # Split into two tables: header + lines
+    split_targets:
+      header:
+        table: "sales_invoices"
+        columns:
+          - transaction_number
+          - document_number
+          - invoice_number
+          - series_name
+          - document_type
+          - trans_cat
+          - customer_code
+          - customer_name
+          - posting_date
+          - create_date
+          - fiscal_year
+          - week_label
+          - day_of_month
+          - terminal
+          - loc_name
+          - project_code
+          - transporter_name
+          - vehicle_no
+          - cust_ref_no
+          - internal_number
+          - gst_type
+          - document_total
+          - freight_base_sum
+          - rounding_diff
+          - wtax_amount
+          - inv_val
+          - inv_val_cr
+          - user_name
+        dedup_key: ["invoice_number", "fiscal_year"]
+        on_conflict: update             # update all non-key columns
+
+      lines:
+        table: "sales_invoice_lines"
+        columns:
+          - item_code
+          - description
+          - item_group_name
+          - quantity
+          - unit_of_measure
+          - price
+          - basic_price
+          - discount_pct
+          - discount_amount
+          - tax_category
+          - tax_code
+          - acct_code
+          - taxable_amount
+          - tax_amount
+          - cgst_amount
+          - sgst_amount
+          - igst_amount
+        join_key: ["invoice_number", "fiscal_year"]   # links to header
+        dedup_key: ["invoice_id", "item_code"]
+        on_conflict: update
+
+  # ---------------------------------------------------------------------------
+  - id: omc_data
+    enabled: true
+    sheet_name: "OMC DATA"
+    sheet_name_aliases:
+      - "OMC Data"
+      - "OMC"
+
+    header_detection:
+      strategy: keyword
+      keyword: "Invoice Number"
+      search_rows: 5
+      fallback_row: 0
+
+    columns:
+      - excel: "OMC"
+        db: "omc"
+
+      - excel: "Customer/Vendor Name"
+        db: "customer_name"
+        aliases: ["Customer Name"]
+
+      - excel: "Posting Date"
+        db: "posting_date"
+        transform: "date"
+
+      - excel: "Document no"
+        db: "document_no"
+        aliases: ["Document No", "Doc No"]
+
+      - excel: "Invoice Number"
+        db: "invoice_number"
+
+      - excel: "PO NO"
+        db: "po_number"
+        aliases: ["PO Number", "PO No"]
+
+      - excel: "Terminal -Name"
+        db: "terminal_name"
+        aliases: ["Terminal", "Terminal Name"]
+
+      - excel: "Document Total"
+        db: "document_total"
+        transform: "numeric"
+
+      - excel: "ItmsGrpNam"
+        db: "item_group_name"
+        aliases: ["Item Group"]
+
+      - excel: "Quantity"
+        db: "quantity"
+        transform: "numeric"
+
+      - excel: "SalUnitMsr"
+        db: "unit_of_measure"
+        aliases: ["Unit", "UOM"]
+
+      - excel: "Price"
+        db: "price"
+        transform: "numeric"
+
+      - excel: "BasicPrice"
+        db: "basic_price"
+        transform: "numeric"
+
+      - excel: "CAL QTY-PRICE"
+        db: "cal_qty_price"
+        aliases: ["Cal Qty Price", "Calc Qty Price"]
+        transform: "numeric"
+
+      - excel: "Tax Category"
+        db: "tax_category"
+
+      - excel: "GST NO"
+        db: "gst_no"
+        aliases: ["GST Number", "GSTIN"]
+
+      - excel: "Taxable Amount"
+        db: "taxable_amount"
+        transform: "numeric"
+
+      - excel: "Tax Code"
+        db: "tax_code"
+
+      - excel: "Tax Amount"
+        db: "tax_amount"
+        transform: "numeric"
+
+      - excel: "CGSTAMNT"
+        db: "cgst_amount"
+        transform: "numeric"
+
+      - excel: "SGSTAMNT"
+        db: "sgst_amount"
+        transform: "numeric"
+
+      - excel: "IGSTAMNT"
+        db: "igst_amount"
+        transform: "numeric"
+
+      - excel: "Delivery Date"
+        db: "delivery_date"
+        transform: "date"
+
+      - excel: "NO DAY'S"
+        db: "no_days"
+        aliases: ["No Days", "NO DAYS"]
+        transform: "int"
+
+      - excel: "Ageing"
+        db: "ageing_bucket"
+        aliases: ["Ageing_New", "Aging"]
+
+      - excel: "Ageing_New"
+        db: "ageing_new"
+
+      - excel: "Payment Status"
+        db: "payment_status"
+
+      - excel: "GBRPL"
+        db: "gbrpl_amount"
+        transform: "numeric"
+
+      - excel: "OMC-B-I-H"
+        db: "omc_bi_h"
+        aliases: ["OMC B I H"]
+        transform: "numeric"
+
+      - excel: "DIFF G - OMC"
+        db: "diff_g_omc"
+        aliases: ["Diff G OMC"]
+        transform: "numeric"
+
+      - excel: "PaidAmount"
+        db: "paid_amount"
+        aliases: ["Paid Amount"]
+        transform: "numeric"
+
+      - excel: "IT TDS"
+        db: "it_tds"
+        transform: "numeric"
+
+      - excel: "GST TDS"
+        db: "gst_tds"
+        transform: "numeric"
+
+      - excel: "PaymentDate"
+        db: "payment_date"
+        aliases: ["Payment Date"]
+        transform: "date"
+
+      - excel: "Remark"
+        db: "remark"
+
+      - excel: "Pay Rec Date"
+        db: "pay_rec_date"
+        transform: "date"
+
+      - excel: "IN CR"
+        db: "in_cr"
+        aliases: ["In CR"]
+        transform: "numeric"
+
+    derived_columns:
+      - db: "fiscal_year"
+        formula: "fiscal_year_from_date"
+        source: "posting_date"
+
+    target:
+      table: "omc_sales"
+      dedup_key: ["invoice_number"]
+      on_conflict: update
+
+  # ---------------------------------------------------------------------------
+  - id: sales_2425
+    enabled: true
+    sheet_name: "SALES 24-25"
+    sheet_name_aliases:
+      - "SALES 23-24"
+      - "SALES 25-26"           # add future year names here
+      - "Sale24-25"             # DB_Sales.xlsx name (no space)
+      - "Sale 24-25"
+
+    header_detection:
+      strategy: keyword
+      keyword: "Voucher No"
+      search_rows: 10
+      fallback_row: 2           # row index 2 (row 3 in Excel) as fallback
+
+    # Keep every row that NAMES a product (REMARK) — even one with no voucher /
+    # no sales yet — so the full product catalogue is captured and a brand-new
+    # product added to the sheet auto-appears on the dashboard. Only rows with no
+    # product name at all are skipped.
+    skip_if_empty_columns:
+      - "REMARK"
+
+    columns:
+      - excel: "REMARK"
+        db: "product_remark"
+        aliases: ["Remark"]
+
+      - excel: "Date"
+        db: "date"
+        transform: "date"
+
+      - excel: "Particulars"
+        db: "particulars"
+
+      - excel: "Buyer/Supplier"
+        db: "buyer_supplier_name"
+        aliases: ["Buyer Supplier", "Party Name"]
+
+      - excel: "Buyer/Supplier Address"
+        db: "buyer_supplier_address"
+
+      - excel: "Voucher Type"
+        db: "voucher_type"
+
+      - excel: "Voucher No."
+        db: "voucher_no"
+        aliases: ["Voucher No", "Vch No"]
+
+      - excel: "Voucher Ref. No."
+        db: "voucher_ref_no"
+        aliases: ["Voucher Ref No"]
+
+      - excel: "Voucher Ref. Date"
+        db: "voucher_ref_date"
+        transform: "date"
+
+      - excel: "GSTIN/UIN"
+        db: "gstin"
+        aliases: ["GSTIN", "GST Number"]
+
+      - excel: "PAN No."
+        db: "pan_no"
+
+      - excel: "CST No."
+        db: "cst_no"
+
+      - excel: "Quantity"
+        db: "quantity"
+        transform: "numeric"
+
+      - excel: "Rate"
+        db: "rate"
+        transform: "numeric"
+
+      - excel: "Value"
+        db: "value"
+        transform: "numeric"
+
+      - excel: "Gross Total"
+        db: "gross_total"
+        transform: "numeric"
+
+      - excel: "Sale of DDGS"
+        db: "sale_of_ddgs"
+        transform: "numeric"
+
+      - excel: "CGST - Output  - 2.5%"
+        db: "cgst_output"
+        aliases: ["CGST Output 2.5%", "CGST - Output - 2.5%"]
+        transform: "numeric"
+
+      - excel: "SGST - Output  - 2.5%"
+        db: "sgst_output"
+        aliases: ["SGST Output 2.5%", "SGST - Output - 2.5%"]
+        transform: "numeric"
+
+      - excel: "Round Off"
+        db: "round_off"
+        transform: "numeric"
+
+      - excel: "IGST - Output - 5%"
+        db: "igst_output"
+        aliases: ["IGST Output 5%"]
+        transform: "numeric"
+
+      - excel: "CGST - Input  - 2.5%"
+        db: "cgst_input"
+        transform: "numeric"
+
+      - excel: "SGST - Input  - 2.5%"
+        db: "sgst_input"
+        transform: "numeric"
+
+    target:
+      table: "legacy_sales"
+      # product_remark + voucher_no so catalogue rows (NULL voucher) stay unique
+      # per product and re-runs update rather than duplicate.
+      dedup_key: ["product_remark", "voucher_no"]
+      on_conflict: update
+
+  # ---------------------------------------------------------------------------
+  - id: receivables
+    enabled: true
+    sheet_name: "Other"
+    sheet_name_aliases:
+      - "Receivables"
+      - "AR Aging"
+      - "Debtors"
+
+    header_detection:
+      strategy: keyword
+      keyword: "Customer Code"
+      search_rows: 5
+      fallback_row: 1
+
+    # Stop reading when encountering rows that look like summary/totals
+    stop_on_keyword:
+      column: "Customer Code"
+      keywords: ["Grand Total", "Total", "TOTAL"]
+
+    columns:
+      - excel: "Customer Code"
+        db: "customer_code"
+        aliases: ["Cust Code"]
+
+      - excel: "Customer Name"
+        db: "customer_name"
+
+      - excel: "Blanket Agreement"
+        db: "blanket_agreement"
+        aliases: []
+
+      - excel: "Type"
+        db: "document_type"
+
+      - excel: "Doc. No."
+        db: "doc_no"
+        aliases: ["Doc No", "Document No"]
+
+      - excel: "Instal. No."
+        db: "instal_no"
+        aliases: ["Instal No"]
+
+      - excel: "Posting Date"
+        db: "posting_date"
+        transform: "date"
+
+      - excel: "Due Date"
+        db: "due_date"
+        transform: "date"
+
+      - excel: "BP Ref. No."
+        db: "bp_ref_no"
+        aliases: ["BP Ref No"]
+
+      - excel: "Balance Due"
+        db: "balance_due"
+        transform: "numeric"
+
+      - excel: "Future Remit"
+        db: "future_remit"
+        transform: "numeric"
+
+      - excel: "Payment Method Code"
+        db: "payment_method_code"
+
+      - excel: "0 - 30"
+        db: "aging_0_30"
+        aliases: [" 0 - 30", "0-30"]
+        transform: "numeric"
+
+      - excel: "31 - 60"
+        db: "aging_31_60"
+        aliases: [" 31 - 60", "31-60"]
+        transform: "numeric"
+
+      - excel: "61 - 90"
+        db: "aging_61_90"
+        aliases: [" 61 - 90", "61-90"]
+        transform: "numeric"
+
+      - excel: "91 - 120"
+        db: "aging_91_120"
+        aliases: [" 91 - 120", "91-120"]
+        transform: "numeric"
+
+      - excel: "121+"
+        db: "aging_121_plus"
+        aliases: [" 121+", "121 Plus", ">120"]
+        transform: "numeric"
+
+      - excel: "Doubtful Debt"
+        db: "doubtful_debt"
+        transform: "numeric"
+
+      - excel: "Consolidated BP Code"
+        db: "consolidated_bp_code"
+
+      - excel: "Consolidated BP Name"
+        db: "consolidated_bp_name"
+
+      - excel: "Branch"
+        db: "branch"
+
+      - excel: "Remark"
+        db: "remark"
+
+      - excel: "SOURCES"
+        db: "source"
+        aliases: ["Sources", "Source"]
+
+      - excel: "IN CR"
+        db: "in_cr"
+        aliases: ["In CR"]
+        transform: "numeric"
+
+    target:
+      table: "receivables_aging"
+      dedup_key: []              # always insert (snapshot model — never overwrite)
+      on_conflict: insert_new
+
+  # ---------------------------------------------------------------------------
+  # Same "Other" sheet, second section: the category summary pivot (cols 26-33)
+  # → Remark / SOURCES / aging buckets / Balance Due, per payment category.
+  - id: other_pending
+    enabled: true
+    sheet_name: "Other"
+    sheet_name_aliases:
+      - "Receivables"
+      - "AR Aging"
+
+    # "SOURCES"/"Remark" also appear in the AR-detail header (row 1), so anchor the
+    # category pivot to its fixed row (index 4) instead of a keyword.
+    header_detection:
+      strategy: row_number
+      fallback_row: 4
+
+    stop_on_keyword:
+      column: "Remark"
+      keywords: ["Grand Total"]
+
+    columns:
+      - excel: "Remark"
+        db: "remark"
+
+      - excel: "SOURCES"
+        db: "sources"
+
+      - excel: " 0 - 30"
+        db: "b_0_30"
+        aliases: ["0 - 30", "0-30"]
+        transform: "numeric"
+
+      - excel: " 31 - 60"
+        db: "b_31_60"
+        aliases: ["31 - 60", "31-60"]
+        transform: "numeric"
+
+      - excel: " 61 - 90"
+        db: "b_61_90"
+        aliases: ["61 - 90", "61-90"]
+        transform: "numeric"
+
+      - excel: " 91 - 120"
+        db: "b_91_120"
+        aliases: ["91 - 120", "91-120"]
+        transform: "numeric"
+
+      - excel: " 121+"
+        db: "b_121_plus"
+        aliases: ["121+"]
+        transform: "numeric"
+
+      - excel: " Balance Due"
+        db: "balance_due"
+        aliases: ["Balance Due"]
+        transform: "numeric"
+
+    target:
+      table: "other_pending"
+      dedup_key: ["remark", "sources"]
+      on_conflict: update
+
+  # ---------------------------------------------------------------------------
+  - id: omc_po
+    enabled: true
+    sheet_name: "Sheet7"
+    sheet_name_aliases:
+      - "OMC PO"
+      - "PO Tracking"
+      - "Sheet 7"
+      - "T-P"                   # DB_Sales.xlsx sheet (Sheet7 is a copy of it)
+
+    header_detection:
+      strategy: keyword
+      keyword: "OMC"
+      search_rows: 10
+      fallback_row: 2
+
+    columns:
+      - excel: "Source"
+        db: "source"
+
+      - excel: "OMC"
+        db: "omc"
+
+      - excel: "Terminal"
+        db: "terminal"
+
+      - excel: " PO QTY Q1"
+        db: "po_qty_q1"
+        aliases: ["PO QTY Q1", "PO Qty Q1"]
+        transform: "numeric"
+
+      - excel: " PO QTY Q2"
+        db: "po_qty_q2"
+        aliases: ["PO QTY Q2"]
+        transform: "numeric"
+
+      - excel: " PO QTY Q3"
+        db: "po_qty_q3"
+        aliases: ["PO QTY Q3"]
+        transform: "numeric"
+
+      - excel: " May-26"
+        db: "may_qty"
+        aliases: ["May-25", "May-27", "May"]   # year suffix will vary — add as needed
+        transform: "numeric"
+
+      - excel: " Jun-26"
+        db: "jun_qty"
+        aliases: ["Jun-25", "Jun-27", "Jun"]
+        transform: "numeric"
+
+      - excel: " Q1/Q2/Q3 -Del Qty"
+        db: "q1_q2_q3_del_qty"
+        aliases: ["Q1/Q2/Q3 Del Qty", "Del Qty Q1-Q3"]
+        transform: "numeric"
+
+      - excel: " PO QTY Q1-Q2-Q3"
+        db: "po_qty_q1_q2_q3"
+        aliases: ["PO Qty Q1-Q2-Q3", "Total PO Qty"]
+        transform: "numeric"
+
+      - excel: " Bal Qty"
+        db: "bal_qty"
+        aliases: ["Bal Qty", "Balance Qty"]
+        transform: "numeric"
+
+    derived_columns:
+      - db: "fiscal_year"
+        formula: "constant"
+        value: "auto"           # engine detects from file name or sheet content
+
+    target:
+      table: "omc_po_tracking"
+      # Current snapshot — truncate + reload each run (idempotent, keeps every row).
+      dedup_key: []
+      on_conflict: replace
+
+  # ---------------------------------------------------------------------------
+  # Truck-status block on the same Sheet7 (CC / Count / QTY / INV AMT).
+  # This is the source DB_Sales.xlsx wires its Truck KPIs from (the "TT" pivot):
+  # one row per consignment status — Delivered / In-Transit / At Gate. The
+  # Grand Total row is excluded and recomputed downstream, like the dashboard's
+  # =SUM() over the three status rows.
+  - id: transport_truck
+    enabled: true
+    sheet_name: "Sheet7"
+    sheet_name_aliases:
+      - "OMC PO"
+      - "PO Tracking"
+      - "Sheet 7"
+      - "T-P"                   # DB_Sales.xlsx sheet (same CC block at G4:J8)
+
+    header_detection:
+      strategy: keyword
+      keyword: "INV AMT"      # unique to the truck block header row
+      search_rows: 10
+      fallback_row: 3
+
+    # Stop at the Grand Total summary row under the three status rows.
+    stop_on_keyword:
+      column: "CC"
+      keywords: ["Grand Total"]
+
+    # The block sits mid-sheet; every other column on the header row is noise,
+    # so require the status cell to be present.
+    skip_if_empty_columns: ["CC"]
+
+    columns:
+      - excel: "CC"
+        db: "status"
+
+      - excel: "Count"
+        db: "trucks"
+        transform: "numeric"
+
+      - excel: "QTY "
+        db: "qty"
+        aliases: ["QTY", "Qty"]
+        transform: "numeric"
+
+      - excel: "INV AMT"
+        db: "inv_amount"
+        aliases: ["INV AMOUNT", "Inv Amt"]
+        transform: "numeric"
+
+    target:
+      table: "transport_status"
+      # Current snapshot — truncate + reload each run.
+      dedup_key: []
+      on_conflict: replace
+
+  # ---------------------------------------------------------------------------
+  - id: mytd
+    enabled: true
+    sheet_name: "M -YTD"
+    sheet_name_aliases:
+      - "M-YTD"
+      - "MYTD"
+      - "M YTD"
+
+    header_detection:
+      strategy: keyword
+      keyword: "Sum of inv val"   # unique to the daily-series header (row ~29)
+      search_rows: 45
+      fallback_row: 28
+
+    # Stop at the "Grand Total" summary row at the bottom of the daily series.
+    stop_on_keyword:
+      column: "Posting Date"
+      keywords: ["Grand Total", "Total"]
+
+    columns:
+      - excel: "Posting Date"
+        db: "posting_date"
+        transform: "date"
+
+      - excel: "Sum of inv val"
+        db: "inv_value"
+        aliases: ["Sum of inv value", "Sum of Inv Val", "Sum of inv. val"]
+        transform: "numeric"
+
+    derived_columns:
+      - db: "fiscal_year"
+        formula: "fiscal_year_from_date"
+        source: "posting_date"
+
+    target:
+      table: "mytd_daily"
+      dedup_key: ["posting_date"]
+      on_conflict: update
+
+  # ---------------------------------------------------------------------------
+  # Same M -YTD sheet, second section: the product MTD/YTD pivot (cols 18-20).
+  - id: mytd_products
+    enabled: true
+    sheet_name: "M -YTD"
+    sheet_name_aliases:
+      - "M-YTD"
+      - "MYTD"
+
+    header_detection:
+      strategy: keyword
+      keyword: "ItmsGrpNam"       # the product-pivot header (row ~5)
+      search_rows: 12
+      fallback_row: 4
+
+    stop_on_keyword:
+      column: "ItmsGrpNam"
+      keywords: ["Grand Total", "Total"]
+
+    columns:
+      - excel: "ItmsGrpNam"
+        db: "item_group_name"
+        aliases: ["Item Group", "ItemGrpName"]
+
+      - excel: "MTD Sales"
+        db: "mtd_value"
+        transform: "numeric"
+
+      - excel: "YTD Sales"
+        db: "ytd_value"
+        transform: "numeric"
+
+    target:
+      table: "mytd_products"
+      dedup_key: ["item_group_name"]
+      on_conflict: update

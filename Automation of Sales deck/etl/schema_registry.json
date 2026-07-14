@@ -1,0 +1,1705 @@
+{
+  "sale_data": {
+    "sheet_id": "sale_data",
+    "sheet_name": "SALE DATA",
+    "header_row_idx": 0,
+    "columns": [
+      {
+        "name": "ItemService",
+        "key": "itemservice",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Ar Invoice"
+        ]
+      },
+      {
+        "name": "Transaction Number",
+        "key": "transaction number",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Document Number",
+        "key": "document number",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Customer/Vendor Code",
+        "key": "customer/vendor code",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Customer/Vendor Name",
+        "key": "customer/vendor name",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Cpf (India) Private Limited",
+          "Supreme Feeds (India) Private Limited",
+          "Jose and Sons",
+          "Freshrooms Lifesciences Private Limited",
+          "Radha Govind Extractions",
+          "Fortune APC Private Limited (Dr)",
+          "Krishna Agro Industries",
+          "Cps Enterprisess",
+          "Nutritions India",
+          "Godrej Agrovet Limited",
+          "Cedar Feeds",
+          "Golden Feeds"
+        ]
+      },
+      {
+        "name": "Vehicle No",
+        "key": "vehicle no",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Transporter Name",
+        "key": "transporter name",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Billing Address",
+        "key": "billing address",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "State",
+        "key": "state",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "City",
+        "key": "city",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Shipping Address",
+        "key": "shipping address",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "PANNo",
+        "key": "panno",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "TINNo",
+        "key": "tinno",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "ServiceTaxNo",
+        "key": "servicetaxno",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "CSTNo",
+        "key": "cstno",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "GST Number",
+        "key": "gst number",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "GST Type",
+        "key": "gst type",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Posting Date",
+        "key": "posting date",
+        "dtype": "date",
+        "null_ratio": 0.0,
+        "samples": [
+          "2025-04-01 00:00:00",
+          "2025-04-02 00:00:00",
+          "2025-04-03 00:00:00",
+          "2025-04-04 00:00:00",
+          "2025-04-06 00:00:00",
+          "2025-04-07 00:00:00",
+          "2025-04-08 00:00:00",
+          "2025-04-09 00:00:00",
+          "2025-04-10 00:00:00"
+        ]
+      },
+      {
+        "name": "Internal Number",
+        "key": "internal number",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "SeriesName",
+        "key": "seriesname",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Document Type",
+        "key": "document type",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Invoice Number",
+        "key": "invoice number",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "GBR/DDG001/25-26",
+          "GBR/DDG002/25-26",
+          "GBR/DDG003/25-26",
+          "GBR/DDG004/25-26",
+          "GBR/DDG005/25-26",
+          "GBR/DDG006/25-26",
+          "GBR/DDG007/25-26",
+          "GBR/DDG008/25-26",
+          "GBR/DDG009/25-26",
+          "GBR/DDG010/25-26",
+          "GBR/DDG011/25-26",
+          "GBR/DDG012/25-26",
+          "GBR/DDG013/25-26",
+          "GBR/DDG014/25-26",
+          "GBR/DDG015/25-26"
+        ]
+      },
+      {
+        "name": "CustRefNo",
+        "key": "custrefno",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Document Total",
+        "key": "document total",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "TransCat",
+        "key": "transcat",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Terminal",
+        "key": "terminal",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Rounding Diff. Amount",
+        "key": "rounding diff. amount",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "FreightBaseSum",
+        "key": "freightbasesum",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Project Code",
+        "key": "project code",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Loc Name",
+        "key": "loc name",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "WTax Amount",
+        "key": "wtax amount",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "ItemCode",
+        "key": "itemcode",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Dscription",
+        "key": "dscription",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "ItmsGrpNam",
+        "key": "itmsgrpnam",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "DDGS"
+        ]
+      },
+      {
+        "name": "Quantity",
+        "key": "quantity",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "36290",
+          "16510",
+          "25150",
+          "25560",
+          "25460",
+          "25420",
+          "8180",
+          "35720",
+          "24910",
+          "25550",
+          "30530",
+          "30550",
+          "30320",
+          "32600",
+          "25090"
+        ]
+      },
+      {
+        "name": "SalUnitMsr",
+        "key": "salunitmsr",
+        "dtype": "text",
+        "null_ratio": 0.963,
+        "samples": [
+          "KGS"
+        ]
+      },
+      {
+        "name": "Price",
+        "key": "price",
+        "dtype": "integer",
+        "null_ratio": 0.963,
+        "samples": [
+          "18"
+        ]
+      },
+      {
+        "name": "BasicPrice",
+        "key": "basicprice",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "706929.2",
+          "302133",
+          "452700",
+          "421740",
+          "420090",
+          "413075",
+          "144131.6",
+          "607240",
+          "398560",
+          "408800",
+          "488480",
+          "488800",
+          "497248",
+          "529750",
+          "449230.48"
+        ]
+      },
+      {
+        "name": "Discount Per",
+        "key": "discount per",
+        "dtype": "integer",
+        "null_ratio": 0.963,
+        "samples": [
+          "0"
+        ]
+      },
+      {
+        "name": "Disc Amount",
+        "key": "disc amount",
+        "dtype": "integer",
+        "null_ratio": 0.963,
+        "samples": [
+          "0"
+        ]
+      },
+      {
+        "name": "ChapterID",
+        "key": "chapterid",
+        "dtype": "text",
+        "null_ratio": 0.963,
+        "samples": [
+          "23.03.3000"
+        ]
+      },
+      {
+        "name": "Tax Category",
+        "key": "tax category",
+        "dtype": "text",
+        "null_ratio": 0.963,
+        "samples": [
+          "Regular"
+        ]
+      },
+      {
+        "name": "AcctCode",
+        "key": "acctcode",
+        "dtype": "integer",
+        "null_ratio": 0.963,
+        "samples": [
+          "41110002"
+        ]
+      },
+      {
+        "name": "Taxable Amount",
+        "key": "taxable amount",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "706929.2",
+          "302133",
+          "452700",
+          "421740",
+          "420090",
+          "413075",
+          "144131.6",
+          "607240",
+          "398560",
+          "408800",
+          "488480",
+          "488800",
+          "497248",
+          "529750",
+          "449230.48"
+        ]
+      },
+      {
+        "name": "Tax Code",
+        "key": "tax code",
+        "dtype": "text",
+        "null_ratio": 0.963,
+        "samples": [
+          "CG+SG@5"
+        ]
+      },
+      {
+        "name": "Tax Amount",
+        "key": "tax amount",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "35346.46",
+          "15106.66",
+          "22635",
+          "21087",
+          "21004.5",
+          "20653.75",
+          "7206.58",
+          "30362",
+          "19928",
+          "20440",
+          "24424",
+          "24440",
+          "24862.4",
+          "26487.5",
+          "22461.52"
+        ]
+      },
+      {
+        "name": "CGSTAMNT",
+        "key": "cgstamnt",
+        "dtype": "numeric",
+        "null_ratio": 0.778,
+        "samples": [
+          "17673.23",
+          "7553.33",
+          "3603.29",
+          "11230.76",
+          "14235.75",
+          "3690"
+        ]
+      },
+      {
+        "name": "SGSTAMNT",
+        "key": "sgstamnt",
+        "dtype": "numeric",
+        "null_ratio": 0.778,
+        "samples": [
+          "17673.23",
+          "7553.33",
+          "3603.29",
+          "11230.76",
+          "14235.75",
+          "3690"
+        ]
+      },
+      {
+        "name": "IGSTAMNT",
+        "key": "igstamnt",
+        "dtype": "numeric",
+        "null_ratio": 0.185,
+        "samples": [
+          "22635",
+          "21087",
+          "21004.5",
+          "20653.75",
+          "30362",
+          "19928",
+          "20440",
+          "24424",
+          "24440",
+          "24862.4",
+          "26487.5",
+          "25236.25",
+          "0",
+          "20573.8",
+          "25754.4"
+        ]
+      },
+      {
+        "name": "Create Date",
+        "key": "create date",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "User Name",
+        "key": "user name",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "inv val",
+        "key": "inv val",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "742275.6599999999",
+          "317239.66",
+          "475335",
+          "442827",
+          "441094.5",
+          "433728.75",
+          "151338.18",
+          "637602",
+          "418488",
+          "429240",
+          "512904",
+          "513240",
+          "522110.4",
+          "556237.5",
+          "471692"
+        ]
+      },
+      {
+        "name": "Year",
+        "key": "year",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "2025-26"
+        ]
+      },
+      {
+        "name": "Week",
+        "key": "week",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "#REF!"
+        ]
+      },
+      {
+        "name": "DAY",
+        "key": "day",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ]
+      },
+      {
+        "name": "In CR",
+        "key": "in cr",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "0.074227566",
+          "0.031723966",
+          "0.0475335",
+          "0.0442827",
+          "0.04410945",
+          "0.043372875",
+          "0.015133817999999999",
+          "0.0637602",
+          "0.0418488",
+          "0.042924",
+          "0.0512904",
+          "0.051324",
+          "0.05221104",
+          "0.05562375",
+          "0.0471692"
+        ]
+      },
+      {
+        "name": "10000000",
+        "key": "10000000",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      }
+    ]
+  },
+  "omc_data": {
+    "sheet_id": "omc_data",
+    "sheet_name": "OMC DATA",
+    "header_row_idx": 0,
+    "columns": [
+      {
+        "name": "OMC",
+        "key": "omc",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "BPCL"
+        ]
+      },
+      {
+        "name": "Customer/Vendor Name",
+        "key": "customer/vendor name",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Bharat Petroleum Corporation Limited"
+        ]
+      },
+      {
+        "name": "Posting Date",
+        "key": "posting date",
+        "dtype": "date",
+        "null_ratio": 0.0,
+        "samples": [
+          "2025-04-02 00:00:00",
+          "2025-04-05 00:00:00",
+          "2025-04-08 00:00:00",
+          "2025-04-14 00:00:00",
+          "2025-04-16 00:00:00"
+        ]
+      },
+      {
+        "name": "Document no",
+        "key": "document no",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Invoice Number",
+        "key": "invoice number",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "GBR/ETH002/25-26",
+          "GBR/ETH003/25-26",
+          "GBR/ETH004/25-26",
+          "GBR/ETH025/25-26",
+          "GBR/ETH026/25-26",
+          "GBR/ETH027/25-26",
+          "GBR/ETH031/25-26",
+          "GBR/ETH032/25-26",
+          "GBR/ETH033/25-26",
+          "GBR/ETH046/25-26",
+          "GBR/ETH047/25-26",
+          "GBR/ETH055/25-26"
+        ]
+      },
+      {
+        "name": "PO NO",
+        "key": "po no",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Bharat Petroleum Corporation Ltd.,, Irimpanam Installation, "
+        ]
+      },
+      {
+        "name": "Terminal -Name",
+        "key": "terminal -name",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Kochi"
+        ]
+      },
+      {
+        "name": "Document Total",
+        "key": "document total",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "3124819"
+        ]
+      },
+      {
+        "name": "ItmsGrpNam",
+        "key": "itmsgrpnam",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Ethanol"
+        ]
+      },
+      {
+        "name": "Quantity",
+        "key": "quantity",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "40"
+        ]
+      },
+      {
+        "name": "SalUnitMsr",
+        "key": "salunitmsr",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "KL"
+        ]
+      },
+      {
+        "name": "Price",
+        "key": "price",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "74400.45"
+        ]
+      },
+      {
+        "name": "BasicPrice",
+        "key": "basicprice",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "2976018"
+        ]
+      },
+      {
+        "name": "CAL QTY-PRICE",
+        "key": "cal qty-price",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "0"
+        ]
+      },
+      {
+        "name": "Tax Category",
+        "key": "tax category",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Regular"
+        ]
+      },
+      {
+        "name": "GST NO",
+        "key": "gst no",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "32AAACB2902M1Z2"
+        ]
+      },
+      {
+        "name": "Taxable Amount",
+        "key": "taxable amount",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "2976018"
+        ]
+      },
+      {
+        "name": "Tax Code",
+        "key": "tax code",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Tax Amount",
+        "key": "tax amount",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "148800.9"
+        ]
+      },
+      {
+        "name": "CGSTAMNT",
+        "key": "cgstamnt",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "SGSTAMNT",
+        "key": "sgstamnt",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "IGSTAMNT",
+        "key": "igstamnt",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "148800.9"
+        ]
+      },
+      {
+        "name": "Delivery Date",
+        "key": "delivery date",
+        "dtype": "date",
+        "null_ratio": 0.083,
+        "samples": [
+          "2025-04-02 00:00:00",
+          "2025-04-04 00:00:00",
+          "2025-04-05 00:00:00",
+          "2025-04-07 00:00:00",
+          "2025-04-09 00:00:00",
+          "2025-04-10 00:00:00",
+          "2025-04-11 00:00:00",
+          "2025-04-12 00:00:00",
+          "2025-04-15 00:00:00",
+          "2025-04-16 00:00:00",
+          "2025-04-17 00:00:00"
+        ]
+      },
+      {
+        "name": "NO DAY'S",
+        "key": "no day's",
+        "dtype": "integer",
+        "null_ratio": 0.0,
+        "samples": [
+          "365",
+          "150",
+          "431",
+          "430",
+          "428",
+          "426",
+          "425",
+          "424",
+          "423",
+          "420",
+          "419",
+          "418"
+        ]
+      },
+      {
+        "name": "Ageing",
+        "key": "ageing",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "> 120"
+        ]
+      },
+      {
+        "name": "Ageing_New",
+        "key": "ageing_new",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "> 120"
+        ]
+      },
+      {
+        "name": "Payment Status",
+        "key": "payment status",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Paid"
+        ]
+      },
+      {
+        "name": "GBRPL",
+        "key": "gbrpl",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "3124818.9"
+        ]
+      },
+      {
+        "name": "OMC-B-I-H",
+        "key": "omc-b-i-h",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "3124818.880038513",
+          "3127855.9208572567",
+          "3126884.186162606"
+        ]
+      },
+      {
+        "name": "DIFF G - OMC",
+        "key": "diff g - omc",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "0.019961487036198378",
+          "-3037.020857256837",
+          "-2065.286162605975"
+        ]
+      },
+      {
+        "name": "PaidAmount",
+        "key": "paidamount",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "3062322.5",
+          "3065298.8",
+          "3064346.5"
+        ]
+      },
+      {
+        "name": "IT TDS",
+        "key": "it tds",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "2976.0204187315576",
+          "2978.9128409281975",
+          "2977.9873785561717"
+        ]
+      },
+      {
+        "name": "GST TDS",
+        "key": "gst tds",
+        "dtype": "numeric",
+        "null_ratio": 0.0,
+        "samples": [
+          "59520.3596197812",
+          "59578.2080163287",
+          "59559.698784049644"
+        ]
+      },
+      {
+        "name": "PaymentDate",
+        "key": "paymentdate",
+        "dtype": "date",
+        "null_ratio": 0.0,
+        "samples": [
+          "2025-05-05 00:00:00",
+          "2025-04-29 00:00:00",
+          "2025-05-02 00:00:00",
+          "2025-04-30 00:00:00",
+          "2025-05-06 00:00:00",
+          "2025-05-19 00:00:00"
+        ]
+      },
+      {
+        "name": "Remark",
+        "key": "remark",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "Payment Rec"
+        ]
+      },
+      {
+        "name": "Pay Rec Date",
+        "key": "pay rec date",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "IN CR",
+        "key": "in cr",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "#VALUE!",
+          "0.31248189"
+        ]
+      },
+      {
+        "name": "Aggeing",
+        "key": "aggeing",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "#N/A"
+        ]
+      }
+    ]
+  },
+  "sales_2425": {
+    "sheet_id": "sales_2425",
+    "sheet_name": "SALES 24-25",
+    "header_row_idx": 2,
+    "columns": [
+      {
+        "name": "REMARK",
+        "key": "remark",
+        "dtype": "text",
+        "null_ratio": 0.0,
+        "samples": [
+          "DDGS",
+          "DWGS",
+          "ETHONAL",
+          "BROKEN RICE",
+          "FLY ASH",
+          "GUNNY BAGS",
+          "SCRAP MATERIAL",
+          "SALE OF SYRUP",
+          "SUPPLY OF CEMENT"
+        ]
+      },
+      {
+        "name": "Date",
+        "key": "date",
+        "dtype": "date",
+        "null_ratio": 0.571,
+        "samples": [
+          "2024-04-01 00:00:00",
+          "2024-05-09 00:00:00"
+        ]
+      },
+      {
+        "name": "Particulars",
+        "key": "particulars",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "Golden Feeds -Dr"
+        ]
+      },
+      {
+        "name": "Buyer/Supplier",
+        "key": "buyer/supplier",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "Golden Feeds"
+        ]
+      },
+      {
+        "name": "Buyer/Supplier Address",
+        "key": "buyer/supplier address",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "SY No.110/3, Anesidri Village, JG Halli, Hiriyur Taluk,, Chi"
+        ]
+      },
+      {
+        "name": "Voucher Type",
+        "key": "voucher type",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "Sales"
+        ]
+      },
+      {
+        "name": "Voucher No.",
+        "key": "voucher no.",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "GBR/DDG001/23-24",
+          "GBR/DDG002/23-24",
+          "GBR/DDG003/23-24",
+          "GBR/DDG004/23-24",
+          "GBR/DDG005/23-24",
+          "GBR/DDG001/24-25"
+        ]
+      },
+      {
+        "name": "Voucher Ref. No.",
+        "key": "voucher ref. no.",
+        "dtype": "text",
+        "null_ratio": 0.643,
+        "samples": [
+          "GBR/DDG001/23-24",
+          "GBR/DDG002/23-24",
+          "GBR/DDG003/23-24",
+          "GBR/DDG004/23-24",
+          "GBR/DDG005/23-24"
+        ]
+      },
+      {
+        "name": "Voucher Ref. Date",
+        "key": "voucher ref. date",
+        "dtype": "date",
+        "null_ratio": 0.643,
+        "samples": [
+          "2024-03-23 00:00:00",
+          "2024-03-25 00:00:00",
+          "2024-03-27 00:00:00",
+          "2024-03-28 00:00:00",
+          "2024-03-30 00:00:00"
+        ]
+      },
+      {
+        "name": "GSTIN/UIN",
+        "key": "gstin/uin",
+        "dtype": "text",
+        "null_ratio": 0.571,
+        "samples": [
+          "29AAPFG4114J1Z5"
+        ]
+      },
+      {
+        "name": "PAN No.",
+        "key": "pan no.",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "CST No.",
+        "key": "cst no.",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Quantity",
+        "key": "quantity",
+        "dtype": "integer",
+        "null_ratio": 0.571,
+        "samples": [
+          "1178",
+          "989",
+          "1750",
+          "798",
+          "1165",
+          "5715"
+        ]
+      },
+      {
+        "name": "Rate",
+        "key": "rate",
+        "dtype": "integer",
+        "null_ratio": 0.571,
+        "samples": [
+          "26"
+        ]
+      },
+      {
+        "name": "Value",
+        "key": "value",
+        "dtype": "integer",
+        "null_ratio": 0.571,
+        "samples": [
+          "30628",
+          "25714",
+          "45500",
+          "20748",
+          "30290",
+          "148590"
+        ]
+      },
+      {
+        "name": "Gross Total",
+        "key": "gross total",
+        "dtype": "numeric",
+        "null_ratio": 0.571,
+        "samples": [
+          "32159",
+          "27000",
+          "47775",
+          "21785",
+          "31805",
+          "156019.5"
+        ]
+      },
+      {
+        "name": "Sale of DDGS",
+        "key": "sale of ddgs",
+        "dtype": "integer",
+        "null_ratio": 0.571,
+        "samples": [
+          "30628",
+          "25714",
+          "45500",
+          "20748",
+          "30290",
+          "148590"
+        ]
+      },
+      {
+        "name": "CGST - Output  - 2.5%",
+        "key": "cgst - output - 2.5%",
+        "dtype": "numeric",
+        "null_ratio": 0.571,
+        "samples": [
+          "765.7",
+          "642.85",
+          "1137.5",
+          "518.7",
+          "757.25",
+          "3714.75"
+        ]
+      },
+      {
+        "name": "SGST - Output  - 2.5%",
+        "key": "sgst - output - 2.5%",
+        "dtype": "numeric",
+        "null_ratio": 0.571,
+        "samples": [
+          "765.7",
+          "642.85",
+          "1137.5",
+          "518.7",
+          "757.25",
+          "3714.75"
+        ]
+      },
+      {
+        "name": "Round Off",
+        "key": "round off",
+        "dtype": "numeric",
+        "null_ratio": 0.714,
+        "samples": [
+          "0.4",
+          "0.3",
+          "0.5"
+        ]
+      },
+      {
+        "name": "IGST - Output - 5%",
+        "key": "igst - output - 5%",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "CGST - Input  - 2.5%",
+        "key": "cgst - input - 2.5%",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "SGST - Input  - 2.5%",
+        "key": "sgst - input - 2.5%",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      }
+    ]
+  },
+  "receivables": {
+    "sheet_id": "receivables",
+    "sheet_name": "Other",
+    "header_row_idx": 1,
+    "columns": [
+      {
+        "name": "Customer Code",
+        "key": "customer code",
+        "dtype": "text",
+        "null_ratio": 0.667,
+        "samples": [
+          "C000003",
+          "C000004",
+          "C000006"
+        ]
+      },
+      {
+        "name": "Customer Name",
+        "key": "customer name",
+        "dtype": "text",
+        "null_ratio": 0.667,
+        "samples": [
+          "Aditya M Darbar",
+          "AJIJ REHMAN",
+          "ANADAPPA LAMANI"
+        ]
+      },
+      {
+        "name": "Blanket Agreement",
+        "key": "blanket agreement",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Type",
+        "key": "type",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Doc. No.",
+        "key": "doc. no.",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Instal. No.",
+        "key": "instal. no.",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Posting Date",
+        "key": "posting date",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Due Date",
+        "key": "due date",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "BP Ref. No.",
+        "key": "bp ref. no.",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Balance Due",
+        "key": "balance due",
+        "dtype": "numeric",
+        "null_ratio": 0.667,
+        "samples": [
+          "-297.4",
+          "-409.7",
+          "6864"
+        ]
+      },
+      {
+        "name": "Future Remit",
+        "key": "future remit",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Payment Method Code",
+        "key": "payment method code",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "0 - 30",
+        "key": "0 - 30",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "31 - 60",
+        "key": "31 - 60",
+        "dtype": "numeric",
+        "null_ratio": 0.889,
+        "samples": [
+          "0.7"
+        ]
+      },
+      {
+        "name": "61 - 90",
+        "key": "61 - 90",
+        "dtype": "numeric",
+        "null_ratio": 0.778,
+        "samples": [
+          "2.6",
+          "-410.4"
+        ]
+      },
+      {
+        "name": "91 - 120",
+        "key": "91 - 120",
+        "dtype": "integer",
+        "null_ratio": 0.889,
+        "samples": [
+          "-300"
+        ]
+      },
+      {
+        "name": "121+",
+        "key": "121+",
+        "dtype": "integer",
+        "null_ratio": 0.889,
+        "samples": [
+          "6864"
+        ]
+      },
+      {
+        "name": "Doubtful Debt",
+        "key": "doubtful debt",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Consolidated BP Code",
+        "key": "consolidated bp code",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Consolidated BP Name",
+        "key": "consolidated bp name",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Branch",
+        "key": "branch",
+        "dtype": "empty",
+        "null_ratio": 1.0,
+        "samples": []
+      },
+      {
+        "name": "Remark",
+        "key": "remark",
+        "dtype": "text",
+        "null_ratio": 0.667,
+        "samples": [
+          "#VALUE!",
+          "Other"
+        ]
+      },
+      {
+        "name": "SOURCES",
+        "key": "sources",
+        "dtype": "text",
+        "null_ratio": 0.667,
+        "samples": [
+          "#VALUE!",
+          "DDGS & DWGS"
+        ]
+      },
+      {
+        "name": "IN CR",
+        "key": "in cr",
+        "dtype": "text",
+        "null_ratio": 0.667,
+        "samples": [
+          "#VALUE!",
+          "-2.9739999999999996e-05",
+          "-4.0969999999999996e-05"
+        ]
+      }
+    ]
+  },
+  "omc_po": {
+    "sheet_id": "omc_po",
+    "sheet_name": "Sheet7",
+    "header_row_idx": 2,
+    "columns": [
+      {
+        "name": "#00C6CM",
+        "key": "#00c6cm",
+        "dtype": "text",
+        "null_ratio": 0.585,
+        "samples": [
+          "#1E1E28",
+          "#1C1E1C",
+          "#000000",
+          "#2C3939",
+          "#124F4E",
+          "#02FEFA",
+          "#333E43",
+          "#FFFF00",
+          "#F3DC28",
+          "#BE45D1",
+          "#FF0077",
+          "#00B0F0",
+          "#00FF00",
+          "#25DCF2"
+        ]
+      },
+      {
+        "name": "Source",
+        "key": "source",
+        "dtype": "text",
+        "null_ratio": 0.878,
+        "samples": [
+          "Maize",
+          "Maize Total",
+          "Rice",
+          "Rice Total",
+          "Grand Total"
+        ]
+      },
+      {
+        "name": "OMC",
+        "key": "omc",
+        "dtype": "text",
+        "null_ratio": 0.854,
+        "samples": [
+          "BPCL",
+          "HPCL",
+          "IOCL"
+        ]
+      },
+      {
+        "name": "Terminal",
+        "key": "terminal",
+        "dtype": "text",
+        "null_ratio": 0.537,
+        "samples": [
+          "Cochin",
+          "IRUMPANAM",
+          "Karur",
+          "Madurai",
+          "Cochin-4222",
+          "Ennore Coastal",
+          "Channai",
+          "HUBLI",
+          "Chennai",
+          "Chittoor",
+          "Bengalore"
+        ]
+      },
+      {
+        "name": "PO QTY Q1",
+        "key": "po qty q1",
+        "dtype": "integer",
+        "null_ratio": 0.512,
+        "samples": [
+          "-2106",
+          "-2907",
+          "-741",
+          "0",
+          "-1315",
+          "-2621",
+          "-9690",
+          "-1413",
+          "-1250",
+          "-701",
+          "-580",
+          "-800",
+          "-520",
+          "-679",
+          "-6463"
+        ]
+      },
+      {
+        "name": "PO QTY Q2",
+        "key": "po qty q2",
+        "dtype": "integer",
+        "null_ratio": 0.463,
+        "samples": [
+          "0",
+          "-1459",
+          "-3293",
+          "-1962",
+          "-2397",
+          "-9111",
+          "-3185",
+          "-514",
+          "-800",
+          "-407",
+          "-1200",
+          "-6106",
+          "-15217"
+        ]
+      },
+      {
+        "name": "PO QTY Q3",
+        "key": "po qty q3",
+        "dtype": "integer",
+        "null_ratio": 0.463,
+        "samples": [
+          "-2064",
+          "0",
+          "-2699",
+          "-1868",
+          "-2365",
+          "-8996",
+          "-1384",
+          "-1809",
+          "-1252",
+          "-1585",
+          "-6030",
+          "-15026"
+        ]
+      },
+      {
+        "name": "May-26",
+        "key": "may-26",
+        "dtype": "integer",
+        "null_ratio": 0.707,
+        "samples": [
+          "1360",
+          "320",
+          "560",
+          "760",
+          "514",
+          "1080",
+          "4594",
+          "400",
+          "1280",
+          "80",
+          "1760",
+          "6354"
+        ]
+      },
+      {
+        "name": "Jun-26",
+        "key": "jun-26",
+        "dtype": "integer",
+        "null_ratio": 0.756,
+        "samples": [
+          "320",
+          "1000",
+          "360",
+          "480",
+          "2160",
+          "560",
+          "160",
+          "80",
+          "800",
+          "2960"
+        ]
+      },
+      {
+        "name": "Q1/Q2/Q3 -Del Qty",
+        "key": "q1/q2/q3 -del qty",
+        "dtype": "integer",
+        "null_ratio": 0.463,
+        "samples": [
+          "3760",
+          "1440",
+          "7640",
+          "1840",
+          "1960",
+          "1314",
+          "6555",
+          "24509",
+          "1760",
+          "1240",
+          "0",
+          "4560",
+          "560",
+          "800",
+          "640"
+        ]
+      },
+      {
+        "name": "PO QTY Q1-Q2-Q3",
+        "key": "po qty q1-q2-q3",
+        "dtype": "integer",
+        "null_ratio": 0.463,
+        "samples": [
+          "-4170",
+          "-1459",
+          "-8899",
+          "-2609",
+          "-1962",
+          "-1315",
+          "-7383",
+          "-27797",
+          "-2797",
+          "-1250",
+          "0",
+          "-5695",
+          "-2346",
+          "-800",
+          "-520"
+        ]
+      },
+      {
+        "name": "Bal Qty",
+        "key": "bal qty",
+        "dtype": "integer",
+        "null_ratio": 0.463,
+        "samples": [
+          "-410",
+          "-19",
+          "-1259",
+          "-769",
+          "-2",
+          "-1",
+          "-828",
+          "-3288",
+          "-1037",
+          "-10",
+          "0",
+          "-1135",
+          "-1786",
+          "-160",
+          "-1711"
+        ]
+      }
+    ]
+  }
+}

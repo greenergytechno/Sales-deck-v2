@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GBRPL — Daily Sales Report Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0b1426; --bg2:#0e1a31; --side:#0d182e; --panel:#15233f; --panel2:#1b2c4d;
+    --card:#1a2a49; --line:#2a3c64; --ink:#eef3fb; --muted:#9db0d4; --title:#aac4f0;
+    --teal:#27b5a6; --blue:#3a92ff; --violet:#8a7bf0; --green:#2bb673; --orange:#e8843c;
+    --red:#e9514e; --gold:#e8b84b;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{background:
+      radial-gradient(1200px 600px at 80% -10%, #1a2a4d 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #0f2138 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:13px;-webkit-font-smoothing:antialiased;}
+  .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh;}
+
+  /* ===== Sidebar ===== */
+  .side{background:linear-gradient(180deg,#0f1d38,#0a1326);border-right:1px solid var(--line);
+    position:sticky;top:0;height:100vh;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:16px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .b{background:#fff;border-radius:7px;padding:5px 9px;font-weight:800;font-size:17px;
+    background:linear-gradient(90deg,#1f9d55,#7bc043);-webkit-background-clip:text;background-clip:text;
+    color:transparent;border:1.5px solid #2a3c64;}
+  .brand small{color:var(--muted);font-size:10px;display:block;}
+  nav{display:flex;flex-direction:column;gap:3px;}
+  nav a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;
+    display:flex;align-items:center;gap:9px;transition:.15s;}
+  nav a:hover,nav a.active{background:var(--panel2);color:var(--ink);}
+  nav a .ic{width:16px;text-align:center;opacity:.85;}
+  .side h4{color:var(--title);font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:4px 2px;}
+  .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px;}
+  .seg button{flex:1;background:transparent;border:none;color:var(--muted);font-weight:700;font-size:11px;
+    padding:6px 4px;border-radius:6px;cursor:pointer;transition:.15s;}
+  .seg button.on{background:var(--teal);color:#05231f;}
+  .tlbox{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px;}
+  .tlbox .big{font-size:22px;font-weight:800;}
+  .tlbox .delta{font-size:12px;font-weight:700;}
+  .up{color:var(--green);} .down{color:var(--red);}
+  .tlchart{height:120px;position:relative;margin:6px 0;}
+  .tllist{max-height:200px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:6px;}
+  .tllist .r{display:flex;justify-content:space-between;font-size:11px;padding:4px 6px;border-radius:6px;}
+  .tllist .r:hover{background:var(--panel2);}
+  .tllist .r .v{font-variant-numeric:tabular-nums;color:var(--muted);}
+  .refbox .progress{height:10px;border-radius:6px;background:#16233f;border:1px solid var(--line);overflow:hidden;}
+  .refbox .pfill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#2fc1b1,#1c8c80);transition:width .3s ease;}
+
+  /* ===== Topbar ===== */
+  .main{display:flex;flex-direction:column;min-width:0;}
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
+    padding:13px 22px;background:rgba(11,20,38,.82);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);}
+  .topbar h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.3px;flex:1;}
+  .topbar .upd{color:var(--muted);font-size:11px;text-align:right;line-height:1.3;}
+  .fy select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;font-size:13px;}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:9px;padding:9px 15px;
+    font-weight:700;font-size:13px;cursor:pointer;transition:.15s;}
+  .btn.refresh{background:linear-gradient(180deg,#2fc1b1,#1c8c80);color:#04231f;box-shadow:var(--shadow);}
+  .btn.refresh:hover{transform:translateY(-1px);}
+  .btn.refresh:disabled{opacity:.6;cursor:wait;transform:none;}
+  .spin{width:14px;height:14px;border:2px solid rgba(4,35,31,.35);border-top-color:#04231f;border-radius:50%;
+    display:inline-block;animation:sp .7s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .content{padding:18px 22px 40px;display:flex;flex-direction:column;gap:18px;}
+  /* Offset in-page anchor jumps so a section isn't hidden under the sticky top bar. */
+  [id^="sec-"]{scroll-margin-top:72px;}
+  .sechead{color:var(--title);font-weight:700;font-size:13px;letter-spacing:.3px;margin:2px 0 -4px;}
+
+  /* ===== KPI strip ===== */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:13px;}
+  .kpi{background:linear-gradient(180deg,var(--card),#13233f);border:1px solid var(--line);
+    border-radius:14px;padding:14px 15px;position:relative;overflow:hidden;cursor:default;
+    transition:transform .15s, box-shadow .15s, border-color .15s;}
+  .kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--teal);}
+  .kpi .top{display:flex;align-items:center;justify-content:space-between;}
+  .kpi .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:17px;background:rgba(255,255,255,.06);}
+  .kpi .lab{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-top:11px;}
+  .kpi .val{font-size:25px;font-weight:800;margin-top:3px;letter-spacing:.3px;}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:3px;}
+  .kpi .bar{position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .kpi .hint{position:absolute;right:11px;bottom:9px;color:var(--muted);font-size:10px;opacity:.55;}
+  .c-teal .ic{color:var(--teal)} .c-teal .bar{background:var(--teal)}
+  .c-blue .ic{color:var(--blue)} .c-blue .bar{background:var(--blue)}
+  .c-green .ic{color:var(--green)} .c-green .bar{background:var(--green)}
+  .c-orange .ic{color:var(--orange)} .c-orange .bar{background:var(--orange)}
+  .c-red .ic{color:var(--red)} .c-red .bar{background:var(--red)}
+  .c-violet .ic{color:var(--violet)} .c-violet .bar{background:var(--violet)}
+  .c-gold .ic{color:var(--gold)} .c-gold .bar{background:var(--gold)}
+
+  /* ===== Panels ===== */
+  .grid{display:grid;grid-template-columns:0.92fr 1.32fr;gap:16px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .panel{background:linear-gradient(180deg,var(--panel),#11203b);border:1px solid var(--line);
+    border-radius:14px;padding:13px 15px 15px;box-shadow:0 6px 18px rgba(0,0,0,.18);
+    transition:border-color .15s;}
+  .panel:hover{border-color:#37507f;}
+  .panel.green{background:linear-gradient(180deg,#173f39,#11302b);}
+  .ptitle{color:var(--title);font-weight:700;font-size:13px;margin:0 0 10px;letter-spacing:.3px;
+    display:flex;align-items:center;gap:8px;}
+  .row{display:flex;gap:12px;} .row>*{min-width:0;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  th{color:var(--muted);font-weight:700;text-align:center;background:rgba(255,255,255,.03);}
+  td.k{font-weight:600;} td.n{text-align:right;font-variant-numeric:tabular-nums;}
+  tr.total td{background:rgba(255,255,255,.06);font-weight:800;}
+  tbody tr{transition:background .12s;}
+  tbody tr:hover{background:rgba(58,146,255,.10);}
+  .scroll{max-height:300px;overflow:auto;}
+  .datebadge{background:linear-gradient(180deg,#ef4d4d,#c93333);color:#fff;font-weight:800;border-radius:6px;
+    padding:3px 9px;text-align:center;display:inline-block;}
+  .chartbox{position:relative;height:155px;}
+  /* mini cards inside panels (individual + hoverable) */
+  .minis{display:grid;gap:10px;}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px;text-align:center;
+    cursor:default;transition:transform .14s,border-color .14s;}
+  .mini:hover{transform:translateY(-2px);border-color:var(--teal);}
+  .mini .l{color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+  .mini .v{font-size:18px;font-weight:800;margin-top:3px;}
+  .mini.big .v{font-size:24px;} .mini.orange{background:#3a2a1c;}
+  /* cylinders */
+  .tanks{display:flex;gap:13px;align-items:flex-end;justify-content:center;padding:2px 0;}
+  .tank{width:54px;text-align:center;}
+  .tank .glass{height:92px;border-radius:8px 8px 11px 11px;background:#0b1730;border:1px solid var(--line);
+    position:relative;overflow:hidden;}
+  .tank .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#4a86c8,#2c5f9e);transition:height .5s;}
+  .tank.q2 .fill{background:linear-gradient(180deg,#5a6cd0,#34409a);}
+  .tank.q3 .fill{background:linear-gradient(180deg,#e0843f,#a85a22);}
+  .tank .qlab{font-weight:800;margin-bottom:3px;color:var(--title);}
+  .tank .qval{font-size:10px;color:var(--muted);margin-top:3px;}
+  .muted{color:var(--muted);} .err{color:#ff9a9a;font-size:12px;}
+
+  /* banner + toast */
+  .banner{background:#5a2230;border:1px solid #b94a4a;color:#ffd9d9;border-radius:10px;padding:10px 14px;
+    margin:14px 22px 0;font-size:13px;display:none;}
+  #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);z-index:2000;
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:11px 18px;border-radius:10px;
+    box-shadow:var(--shadow);font-size:13px;opacity:0;transition:.3s;}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  #toast.ok{border-color:var(--green);} #toast.bad{border-color:var(--red);}
+
+  /* ===== Hover popover ===== */
+  #pop{position:fixed;z-index:1500;width:268px;background:#0c1730;border:1px solid var(--teal);
+    border-radius:12px;box-shadow:var(--shadow);padding:12px;display:none;pointer-events:none;}
+  #pop h5{margin:0 0 8px;font-size:12px;color:var(--title);}
+  #pop table{font-size:11px;} #pop td{border-bottom:1px solid var(--line);padding:3px 5px;}
+  #pop .big{font-size:18px;font-weight:800;}
+
+  /* ===== Chat ===== */
+  #chatBubble{position:fixed;right:24px;bottom:24px;width:58px;height:58px;border-radius:50%;
+    background:linear-gradient(180deg,#2fc1b1,#1c8c80);color:#04231f;display:flex;align-items:center;
+    justify-content:center;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45);z-index:1000;font-size:25px;
+    transition:transform .15s;}
+  #chatBubble:hover{transform:scale(1.08);}
+  #chatBubble .dot{position:absolute;top:4px;right:6px;width:10px;height:10px;background:var(--gold);border-radius:50%;}
+  #chatPanel{position:fixed;right:24px;bottom:92px;width:392px;max-width:calc(100vw - 30px);height:560px;
+    max-height:calc(100vh - 120px);background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 20px 56px rgba(0,0,0,.55);display:none;flex-direction:column;overflow:hidden;z-index:1000;}
+  #chatPanel.open{display:flex;}
+  .chat-head{background:linear-gradient(180deg,#234e6b,#173a50);padding:13px 15px;display:flex;
+    align-items:center;justify-content:space-between;}
+  .chat-head .h{font-weight:700;} .chat-head .s{font-size:11px;color:#b9e8df;}
+  .chat-head button{background:transparent;border:none;color:#cfe;font-size:21px;cursor:pointer;}
+  .chat-body{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px;background:#0c1730;}
+  .msg{max-width:90%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.45;}
+  .msg.user{align-self:flex-end;background:var(--teal);color:#042;border-bottom-right-radius:4px;}
+  .msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;}
+  .msg.bot .sql{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);
+    background:#0a1426;border:1px solid var(--line);border-radius:7px;padding:7px;white-space:pre-wrap;max-height:120px;overflow:auto;}
+  .msg.bot .mini{margin-top:8px;height:150px;position:relative;}
+  .msg.bot table{margin-top:8px;font-size:11px;}
+  .chat-foot{display:flex;gap:8px;padding:11px;background:var(--panel);border-top:1px solid var(--line);}
+  .chat-foot input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:20px;padding:9px 14px;font-size:13px;outline:none;}
+  .chat-foot button{background:var(--teal);border:none;color:#042;font-weight:700;border-radius:20px;padding:0 16px;cursor:pointer;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 11px;background:#0c1730;}
+  .chip{font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px 9px;color:var(--muted);cursor:pointer;}
+  .chip:hover{color:var(--ink);border-color:var(--teal);}
+  .tbl-chip{cursor:pointer;} .tbl-chip b{color:var(--ink);}
+  .tbl-chip.auto{border-color:var(--green);color:#bfe8df;}
+  .typing{font-size:12px;color:var(--muted);font-style:italic;}
+
+  /* ===== Responsive / mobile ===== */
+  .hamburger{display:none;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;padding:6px 11px;font-size:17px;cursor:pointer;line-height:1;}
+  #sideOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;}
+  #sideOverlay.show{display:block;}
+
+  /* Tablet / small laptop: collapse sidebar to a slide-in drawer, stack grids */
+  @media (max-width:1024px){
+    .app{grid-template-columns:1fr;}
+    .side{position:fixed;top:0;left:0;height:100vh;width:250px;z-index:200;
+      transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.5);}
+    .side.open{transform:translateX(0);}
+    .hamburger{display:inline-flex;align-items:center;}
+    .grid{grid-template-columns:1fr !important;}
+    .row{flex-wrap:wrap;} .row>*{flex:1 1 100% !important;}
+    .topbar h1{font-size:17px;}
+  }
+
+  /* Phones: tighter spacing, stack everything, full-width chat */
+  @media (max-width:640px){
+    body{font-size:12px;}
+    .content{padding:12px;gap:12px;}
+    .topbar{flex-wrap:wrap;gap:8px;padding:10px 12px;}
+    .topbar h1{flex:1 1 auto;font-size:15px;}
+    .topbar .upd{display:none;}
+    .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+    .kpi{padding:11px 12px;} .kpi .val{font-size:20px;}
+    .minis{grid-template-columns:repeat(2,1fr) !important;}
+    .panel{padding:10px 11px;overflow-x:auto;}
+    table{font-size:11px;} th,td{padding:4px 6px;}
+    .tank{width:46px;} .tank .glass{height:78px;}
+    #chatPanel{right:10px;left:10px;width:auto;height:70vh;bottom:84px;}
+    #chatBubble{right:16px;bottom:16px;}
+    #pop{width:230px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="sideOverlay"></div>
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <span class="b">GBRPL</span>
+      <span><b>Sales Analytics</b><small>Greenergy</small></span>
+    </div>
+    <nav>
+      <a href="#sec-overview" class="active"><span class="ic">▦</span> Overview</a>
+      <a href="#sec-daily"><span class="ic">📈</span> Daily Sales</a>
+      <a href="#sec-omcpo"><span class="ic">🛢️</span> OMC PO</a>
+      <a href="#sec-receivables"><span class="ic">💰</span> Receivables</a>
+      <a href="#sec-transport"><span class="ic">🚚</span> Transport</a>
+      <a href="#sec-data"><span class="ic">🗂️</span> Data Explorer</a>
+    </nav>
+    <div>
+      <h4>Timeline Comparison</h4>
+      <div class="seg" id="tlSeg">
+        <button data-g="daily" class="on">Daily</button>
+        <button data-g="weekly">Weekly</button>
+        <button data-g="monthly">Monthly</button>
+      </div>
+      <div class="tlbox" style="margin-top:10px">
+        <div class="muted" id="tlCaption">Latest period</div>
+        <div class="big" id="tlBig">—</div>
+        <div class="delta" id="tlDelta">—</div>
+        <div class="tlchart"><canvas id="tlChart"></canvas></div>
+        <div class="muted" style="font-size:10px">Period totals (Cr) — Δ vs previous</div>
+        <div class="tllist" id="tlList"></div>
+      </div>
+    </div>
+    <!-- Excel refresh progress — pinned to the bottom of this column -->
+    <div class="refbox" style="margin-top:auto">
+      <h4>Excel Refresh</h4>
+      <div class="progress"><div class="pfill" id="refProg"></div></div>
+      <div class="muted" id="refProgTxt" style="font-size:10px;margin-top:5px">Idle — press Refresh to re-read the workbook</div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+      <h1>Daily Sales Report Analysis</h1>
+      <span class="fy"><select id="fy"></select></span>
+      <div class="upd">Last updated<br><b id="lastUpd">—</b></div>
+      <button class="btn refresh" id="refreshBtn" title="Re-read the Excel workbook and reload">
+        <span id="refIcon">⟳</span> Refresh
+      </button>
+    </header>
+
+    <div id="banner" class="banner"></div>
+
+    <div class="content">
+      <!-- KPI strip -->
+      <div class="sechead" id="sec-overview">Key Metrics</div>
+      <div class="kpis" id="kpis"></div>
+
+      <!-- Report grid -->
+      <div class="grid">
+        <div class="col">
+          <div class="panel" id="sec-daily">
+            <div class="ptitle">📅 Daily Sales Report
+              <span id="dailyDate" class="datebadge" style="margin-left:auto">—</span></div>
+            <div class="row">
+              <div style="flex:1.25;min-width:0;overflow-x:auto">
+                <table>
+                  <thead><tr><th>Product</th><th>Latest Date</th><th>Qty</th><th>Gross Total</th></tr></thead>
+                  <tbody id="dailyRows"></tbody>
+                </table>
+              </div>
+              <div style="flex:1.05">
+                <div class="ptitle" style="justify-content:center;font-size:12px">5-DAY SALES TREND (GROSS)</div>
+                <div class="chartbox"><canvas id="trendChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="row">
+              <div style="flex:1">
+                <div class="ptitle">🗓️ Monthly MTD / YTD — CR</div>
+                <table><thead><tr><th>Month</th><th>MTD</th><th>YTD</th></tr></thead><tbody id="monthlyRows"></tbody></table>
+              </div>
+              <div style="flex:1.1">
+                <div class="ptitle">📦 Product MTD / YTD — CR</div>
+                <table><thead><tr><th>Item Group</th><th>MTD</th><th>YTD</th></tr></thead><tbody id="productRows"></tbody></table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel green" id="sec-receivables">
+            <div class="ptitle" style="color:#bfe8df">💳 Other Payment Pending — CR</div>
+            <div class="mini big" data-pop="dueDetail" style="margin-bottom:9px">
+              <div class="l">Total Due</div><div class="v" id="payTotal">—</div></div>
+            <table><thead><tr><th>Category</th><th>Balance Due</th></tr></thead><tbody id="payRows"></tbody></table>
+            <div class="muted" style="font-size:10px;margin-top:6px">Hover a row for the aging breakdown</div>
+          </div>
+
+          <div class="panel green">
+            <div class="ptitle" style="color:#bfe8df">📑 OMC Pending Details — CR</div>
+            <div class="mini big" data-pop="omcPendDetail" style="margin-bottom:9px"><div class="l">Total Pending</div><div class="v" id="omcPendTotal">—</div></div>
+            <div class="scroll"><table><thead><tr><th>Sources</th><th>0-30</th><th>31-60</th><th>61-90</th><th>91-120</th><th>121+</th><th>Balance</th></tr></thead><tbody id="omcPendRows"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel" id="sec-omcpo">
+            <div class="ptitle">🛢️ OMC PO Details — Q1, Q2 &amp; Q3</div>
+            <div class="row" style="align-items:flex-start">
+              <div style="flex:.85"><div class="tanks" id="tanks"></div></div>
+              <div style="flex:1.4">
+                <table><thead><tr><th>OMC PO</th><th>Q1</th><th>Q2</th><th>Q3</th></tr></thead><tbody id="poSummaryRows"></tbody></table>
+              </div>
+              <div style="flex:.85"><div class="chartbox" style="height:135px"><canvas id="poPie"></canvas></div></div>
+            </div>
+            <div class="minis" style="grid-template-columns:1fr 1fr 1fr;margin-top:9px">
+              <div class="mini" data-pop="poDetail"><div class="l">T-PO Qty</div><div class="v" id="poTotal">—</div></div>
+              <div class="mini" data-pop="poDetail"><div class="l">Delivery Qty</div><div class="v" id="poDelivered">—</div></div>
+              <div class="mini" data-pop="poDetail"><div class="l">Pending Qty</div><div class="v" id="poBalance">—</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="ptitle">📋 OMC PO Details — Source Breakdown</div>
+            <div class="scroll" style="max-height:260px">
+              <table><thead><tr>
+                <th>Source</th><th>OMC</th><th>Terminal</th><th>PO Q1</th><th>PO Q2</th><th>PO Q3</th>
+                <th>May</th><th>Jun</th><th>Del</th><th>PO Total</th><th>Bal</th>
+              </tr></thead><tbody id="poDetailRows"></tbody></table>
+            </div>
+          </div>
+
+          <div class="panel" id="sec-transport">
+            <div class="ptitle">🚚 Transport &amp; Truck Details</div>
+            <div class="minis" style="grid-template-columns:repeat(4,1fr)">
+              <div class="mini big" data-pop="transportDetail"><div class="l">In-Transit</div><div class="v" id="trIn">—</div></div>
+              <div class="mini big" data-pop="transportDetail"><div class="l">At-Gate</div><div class="v" id="trGate">—</div></div>
+              <div class="mini big" data-pop="transportDetail"><div class="l">Delivered</div><div class="v" id="trDel">—</div></div>
+              <div class="mini big orange" data-pop="transportDetail"><div class="l">Total Trucks</div><div class="v" id="trTot">—</div></div>
+            </div>
+            <div class="muted" style="margin-top:8px;font-size:11px" id="trNote"></div>
+          </div>
+
+          <div class="panel">
+            <div class="ptitle">🧾 Daily Indent Details</div>
+            <div class="minis" style="grid-template-columns:1fr 1fr">
+              <div class="mini big"><div class="l">Total Qty (KL)</div><div class="v" id="trQty">—</div></div>
+              <div class="mini big orange"><div class="l">Total Inv Amount</div><div class="v" id="trAmt">—</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Data Explorer (self-healing visibility) ===== -->
+      <div class="sechead" id="sec-data">Data Explorer
+        <span class="muted" style="font-weight:400;font-size:11px">— every loaded sheet, including auto-discovered ones</span></div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="panel">
+          <div class="ptitle">🗂️ Tables <span id="tblCount" class="pill" style="margin-left:auto"></span></div>
+          <div id="tableList" style="display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto"></div>
+          <div id="tableView" style="margin-top:10px;max-height:300px;overflow:auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- hover popover, toast, chat -->
+<div id="pop"></div>
+<div id="toast"></div>
+<div id="chatBubble" title="Ask the Sales Assistant">💬<span class="dot"></span></div>
+<div id="chatPanel">
+  <div class="chat-head"><div><div class="h">Sales Assistant</div><div class="s">Ask anything about your sales data</div></div>
+    <button id="chatClose" title="Close">×</button></div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chips" id="chatChips"></div>
+  <div class="chat-foot"><input id="chatInput" type="text" placeholder="e.g. Top 10 customers this year" autocomplete="off" /><button id="chatSend">Send</button></div>
+</div>
+
+<script>
+const API = location.protocol === "file:" ? "http://localhost:8000" : "";
+const charts = {};
+let DASH = null;            // last sales-dashboard payload (for hover detail)
+function destroy(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+function el(id){ return document.getElementById(id); }
+function rows(id, html){ el(id).innerHTML = html; }
+function cr(v){ return (v===null||v===undefined||v===0)?"-":Number(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function kl(v){ return (v===null||v===undefined)?"-":Math.round(Number(v)).toLocaleString("en-IN")+" KL"; }
+function inr(v){ if(v===null||v===undefined) return "-"; const c=Number(v)/1e7; return "₹"+c.toLocaleString("en-IN",{maximumFractionDigits:2})+" Cr"; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function qf(v){ return (v===null||v===undefined)?"-":Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}); }
+function amt(v){ if(v===null||v===undefined) return "-"; v=Number(v);
+  if(Math.abs(v)>=1e7) return "₹"+(v/1e7).toFixed(2)+" Cr";
+  if(Math.abs(v)>=1e5) return "₹"+(v/1e5).toFixed(2)+" L";
+  return "₹"+v.toLocaleString("en-IN",{maximumFractionDigits:0}); }
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDMY(iso){ if(!iso) return "—"; const [y,m,d]=iso.split("-"); return `${d}-${MONTHS[parseInt(m,10)-1]}-${y.slice(2)}`; }
+
+/* ===================== Toast ===================== */
+let toastT;
+function toast(msg, kind){ const t=el("toast"); t.textContent=msg; t.className="show "+(kind||"");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.className=t.className.replace("show","").trim(),3200); }
+
+/* ===================== KPI cards ===================== */
+const KPI_DEFS = [
+  {id:"today",  icon:"📈", color:"c-teal",   lab:"Today's Sales",   unit:""},
+  {id:"mtd",    icon:"🗓️", color:"c-blue",   lab:"MTD Sales",       unit:"Cr"},
+  {id:"ytd",    icon:"📊", color:"c-violet", lab:"YTD Sales",       unit:"Cr"},
+  {id:"pending",icon:"💳", color:"c-red",    lab:"Payment Pending", unit:"Cr"},
+  {id:"omcpend",icon:"📑", color:"c-orange", lab:"OMC Pending",     unit:"Cr"},
+  {id:"po",     icon:"🛢️", color:"c-green",  lab:"PO Delivered",    unit:"%"},
+  {id:"trucks", icon:"🚚", color:"c-gold",   lab:"Total Trucks",    unit:""},
+];
+function kpiValues(p){
+  const fy=el("fy").value||"";
+  const monthly=(p.monthly_mtd_ytd&&p.monthly_mtd_ytd.rows)||[];
+  const last=monthly[monthly.length-1]||{};
+  const noDaily=!(p.daily_sales&&p.daily_sales.ok&&(p.daily_sales.products||[]).length);
+  const noMonthly=!monthly.length;
+  return {
+    today:  noDaily
+      ? {v:"No data", sub:"no sales in "+fy}
+      : {v:amt(p.daily_sales.grand_total_gross), sub:p.daily_sales.date?fmtDMY(p.daily_sales.date):"—"},
+    mtd:    noMonthly ? {v:"No data", sub:"no invoices in "+fy} : {v:cr(last.mtd_cr), sub:last.month||""},
+    ytd:    noMonthly ? {v:"No data", sub:"no invoices in "+fy} : {v:cr(last.ytd_cr), sub:"Apr–"+(last.month||"")},
+    pending:{v:cr(p.payment_pending&&p.payment_pending.total_pending_cr), sub:"Other receivables"},
+    omcpend:{v:cr(p.omc_pending&&p.omc_pending.total_pending_cr), sub:"by source"},
+    po:     {v:(p.omc_po_summary?Number(p.omc_po_summary.delivery_pct).toFixed(0):"—"), sub:(p.omc_po_summary?kl(p.omc_po_summary.delivered):"")},
+    trucks: {v:(p.transport?p.transport.total_trucks:"—"), sub:(p.transport?p.transport.delivered+" delivered":"")},
+  };
+}
+function renderKpis(p){
+  const vals=kpiValues(p);
+  el("kpis").innerHTML = KPI_DEFS.map(d=>{
+    const x=vals[d.id]||{};
+    const unit = x.v==="No data" ? "" : d.unit;
+    return `<div class="kpi ${d.color}" data-pop="${d.id}">
+      <span class="bar"></span>
+      <div class="top"><span class="ic">${d.icon}</span></div>
+      <div class="lab">${d.lab}</div>
+      <div class="val">${x.v==="No data"?`<span style="font-size:16px;color:var(--muted)">No data</span>`:x.v}${unit?`<span style="font-size:13px;color:var(--muted)"> ${unit}</span>`:""}</div>
+      <div class="sub">${esc(x.sub||"")}</div>
+      <span class="hint">hover ⓘ</span>
+    </div>`;
+  }).join("");
+}
+
+/* ===================== Hover popover ===================== */
+function popTable(title, headers, rowsArr){
+  let h=`<h5>${esc(title)}</h5><table>`;
+  if(headers) h+="<tr>"+headers.map(x=>`<td class="muted">${esc(x)}</td>`).join("")+"</tr>";
+  h+=rowsArr.map(r=>"<tr>"+r.map((c,i)=>`<td ${i?'class="n" style="text-align:right"':""}>${c}</td>`).join("")+"</tr>").join("");
+  return h+"</table>";
+}
+function popContent(id){
+  if(!DASH) return "";
+  const p=DASH.panels;
+  // Per-category aging breakdown for an "Other Payment Pending" row.
+  if(id.indexOf("paycat:")===0){
+    const r=((p.payment_pending&&p.payment_pending.rows)||[])[+id.split(":")[1]];
+    if(!r) return ""; const a=r.aging||{};
+    return popTable(r.category+" — aging (Cr)",["Ageing","Pending"],
+      [["0-30",cr(a["0-30"])],["31-60",cr(a["31-60"])],["61-90",cr(a["61-90"])],
+       ["91-120",cr(a["91-120"])],["121+",cr(a["121+"])],
+       ["<b>Balance Due</b>","<b>"+cr(r.balance_cr)+"</b>"]]);
+  }
+  switch(id){
+    case "dueDetail": { const r=(p.payment_pending&&p.payment_pending.rows)||[];
+      return popTable("Balance due by category (Cr)",["Category","Balance"],
+        r.map(x=>[esc(x.category),cr(x.balance_cr)])
+         .concat([["<b>Total</b>","<b>"+cr(p.payment_pending.total_pending_cr)+"</b>"]])); }
+    case "today": { const d=p.daily_sales||{}; return popTable("Daily sales — latest per product",["Product","Date","Qty","Gross"],
+      (d.products||[]).map(x=>[esc(x.product),x.date?fmtDMY(x.date):"—",qf(x.qty),amt(x.gross)]).concat([["<b>Total</b>","","<b>"+qf(d.grand_total_qty)+"</b>","<b>"+amt(d.grand_total_gross)+"</b>"]])); }
+    case "mtd": case "ytd": { const r=(p.product_mtd_ytd&&p.product_mtd_ytd.rows)||[];
+      return popTable("Product split (Cr)",["Item","MTD","YTD"], r.map(x=>[esc(x.product),cr(x.mtd_cr),cr(x.ytd_cr)])); }
+    case "pending": case "pendingDetail": { const r=(p.payment_pending&&p.payment_pending.rows)||[];
+      return popTable("Balance due by category (Cr)",["Category","Balance"],
+        r.map(x=>[esc(x.category),cr(x.balance_cr)])); }
+    case "omcpend": case "omcPendDetail": { const r=(p.omc_pending&&p.omc_pending.rows)||[];
+      return popTable("Pending by source (Cr)",["Source","Balance"], r.map(x=>[esc(x.source),cr(x.balance_cr)])); }
+    case "po": case "poDetail": { const s=p.omc_po_summary||{};
+      return popTable("PO position (KL)",null,[["Q1",kl(s.q1)],["Q2",kl(s.q2)],["Q3",kl(s.q3)],
+        ["Delivered",kl(s.delivered)],["Pending",kl(s.balance)],["Delivery %",Number(s.delivery_pct||0).toFixed(1)+"%"]]); }
+    case "trucks": case "transportDetail": { const t=p.transport||{};
+      return popTable("Truck status",null,[["In-Transit",t.in_transit],["At-Gate",t.at_gate],
+        ["Delivered",t.delivered],["Total",t.total_trucks],["Qty",kl(t.qty)],["Inv Amount",inr(t.amount)]]); }
+  }
+  return "";
+}
+function showPop(target){
+  const id=target.getAttribute("data-pop"); const html=popContent(id);
+  if(!html) return;
+  const pop=el("pop"); pop.innerHTML=html; pop.style.display="block";
+  const r=target.getBoundingClientRect(); const pw=pop.offsetWidth, ph=pop.offsetHeight;
+  let left=r.left; if(left+pw>window.innerWidth-10) left=window.innerWidth-pw-10;
+  let top=r.bottom+8; if(top+ph>window.innerHeight-10) top=r.top-ph-8;
+  pop.style.left=Math.max(10,left)+"px"; pop.style.top=Math.max(10,top)+"px";
+}
+function hidePop(){ el("pop").style.display="none"; }
+document.addEventListener("mouseover", e=>{ const t=e.target.closest("[data-pop]"); if(t) showPop(t); });
+document.addEventListener("mouseout", e=>{ const t=e.target.closest("[data-pop]"); if(t && !t.contains(e.relatedTarget)) hidePop(); });
+
+/* ===================== Dashboard render ===================== */
+async function loadDashboard(){
+  const fy=el("fy").value;
+  let data;
+  try{
+    const r=await fetch(`${API}/api/sales-dashboard?fiscal_year=${encodeURIComponent(fy)}`);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    data=await r.json(); el("banner").style.display="none";
+  }catch(e){
+    el("banner").style.display="block";
+    el("banner").textContent="Cannot reach the API at "+(API||location.origin)+
+      ". Start the backend (uvicorn main:app --port 8000) and load data (psql salesdb -f sample_data.sql).";
+    return;
+  }
+  DASH=data; const p=data.panels||{};
+  el("lastUpd").textContent = data.last_updated ? new Date(data.last_updated).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "—";
+  renderKpis(p);
+  renderDaily(p.daily_sales); renderTrend(p.five_day_trend);
+  renderMonthly(p.monthly_mtd_ytd); renderProduct(p.product_mtd_ytd);
+  renderPayment(p.payment_pending); renderOmcPending(p.omc_pending);
+  renderPoSummary(p.omc_po_summary); renderPoDetail(p.omc_po_detail); renderTransport(p.transport);
+}
+function renderDaily(d){
+  if(!d||!d.ok){ rows("dailyRows",`<tr><td colspan="4" class="err">No data</td></tr>`); el("dailyDate").textContent="—"; return; }
+  if(!(d.products||[]).length){
+    rows("dailyRows",`<tr><td colspan="4" class="muted">No data found for ${esc(el("fy").value||"this year")}</td></tr>`);
+    el("dailyDate").textContent="—"; return;
+  }
+  el("dailyDate").textContent = d.date?("latest "+fmtDMY(d.date)):"—";
+  // Fully data-driven: each product shows its OWN latest date + metrics.
+  let h=(d.products||[]).map(p=>
+    `<tr><td class="k">${esc(p.product)}</td><td>${p.date?fmtDMY(p.date):"—"}</td><td class="n">${qf(p.qty)}</td><td class="n">${amt(p.gross)}</td></tr>`).join("");
+  // Grand Total: only the combined gross total (quantities aren't summable across products).
+  h+=`<tr class="total"><td class="k">Grand Total</td><td></td><td class="n"></td><td class="n">${amt(d.grand_total_gross)}</td></tr>`;
+  rows("dailyRows", h || `<tr><td colspan="4" class="muted">No products</td></tr>`);
+}
+function renderTrend(d){
+  destroy("trend"); if(!d||!d.ok||!(d.values||[]).length) return;
+  const labels=(d.labels||[]).map(s=>{const [y,m,dd]=s.split("-"); return `${dd} ${MONTHS[parseInt(m,10)-1]} '${y.slice(2)}`;});
+  charts.trend=new Chart(el("trendChart"),{type:"line",
+    data:{labels,datasets:[{data:d.values,borderColor:"#7fd1ff",backgroundColor:"rgba(127,209,255,.12)",
+      borderWidth:2,tension:.35,pointRadius:4,pointBackgroundColor:"#fff",fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>amt(c.parsed.y)}}},
+      scales:{x:{ticks:{color:"#9db0d4",font:{size:10}},grid:{color:"#22335a"}},
+        y:{ticks:{color:"#9db0d4",font:{size:10},callback:v=>amt(v)},grid:{color:"#22335a"}}}}});
+}
+function renderMonthly(d){
+  if(!d||!d.ok){ rows("monthlyRows",`<tr><td colspan="3" class="err">No data</td></tr>`); return; }
+  rows("monthlyRows",(d.rows||[]).map(r=>`<tr><td class="k">${r.month}</td><td class="n">${cr(r.mtd_cr)}</td><td class="n">${cr(r.ytd_cr)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">No data</td></tr>`);
+}
+function renderProduct(d){
+  if(!d||!d.ok){ rows("productRows",`<tr><td colspan="3" class="err">No data</td></tr>`); return; }
+  let h=(d.rows||[]).map(r=>`<tr><td class="k">${r.product}</td><td class="n">${cr(r.mtd_cr)}</td><td class="n">${cr(r.ytd_cr)}</td></tr>`).join("");
+  h+=`<tr class="total"><td class="k">Grand Total</td><td class="n">${cr(d.grand_total_mtd_cr)}</td><td></td></tr>`;
+  rows("productRows",h);
+}
+function renderPayment(d){
+  if(!d||!d.ok){ rows("payRows",`<tr><td colspan="2" class="err">No data</td></tr>`); el("payTotal").textContent="—"; return; }
+  el("payTotal").textContent=cr(d.total_pending_cr);
+  // Category + Balance Due only; aging is revealed on hover (data-pop="paycat:i").
+  rows("payRows",(d.rows||[]).map((r,i)=>
+    `<tr data-pop="paycat:${i}"><td class="k">${esc(r.category)}</td><td class="n">${cr(r.balance_cr)}</td></tr>`).join("")
+    || `<tr><td colspan="2" class="muted">No pending</td></tr>`);
+}
+function renderOmcPending(d){
+  if(!d||!d.ok){ rows("omcPendRows",`<tr><td colspan="7" class="err">No data</td></tr>`); return; }
+  el("omcPendTotal").textContent=cr(d.total_pending_cr);
+  rows("omcPendRows",(d.rows||[]).map(r=>`<tr><td class="k">${r.source}</td><td class="n">${cr(r.b_0_30)}</td><td class="n">${cr(r.b_31_60)}</td><td class="n">${cr(r.b_61_90)}</td><td class="n">${cr(r.b_91_120)}</td><td class="n">${cr(r.b_121)}</td><td class="n">${cr(r.balance_cr)}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">No snapshot</td></tr>`);
+}
+function renderPoSummary(d){
+  destroy("pie"); if(!d||!d.ok){ el("tanks").innerHTML=`<span class="err">No PO data</span>`; return; }
+  const q=[Math.abs(d.q1||0),Math.abs(d.q2||0),Math.abs(d.q3||0)]; const mx=Math.max(...q,1);
+  el("tanks").innerHTML=["Q1","Q2","Q3"].map((lab,i)=>`<div class="tank q${i+1}"><div class="qlab">${lab}</div><div class="glass"><div class="fill" style="height:${Math.round(q[i]/mx*100)}%"></div></div><div class="qval">${kl(q[i])}</div></div>`).join("");
+  rows("poSummaryRows",`<tr><td class="k">PO Qty</td><td class="n">${kl(d.q1)}</td><td class="n">${kl(d.q2)}</td><td class="n">${kl(d.q3)}</td></tr><tr><td class="k">Delivered</td><td class="n" colspan="3">${kl(d.delivered)}</td></tr><tr><td class="k">Pending</td><td class="n" colspan="3">${kl(d.balance)}</td></tr>`);
+  el("poTotal").textContent=kl(d.po_total); el("poDelivered").textContent=kl(d.delivered); el("poBalance").textContent=kl(d.balance);
+  charts.pie=new Chart(el("poPie"),{type:"doughnut",data:{labels:["Delivery","Pending"],datasets:[{data:[d.delivery_pct,d.pending_pct],backgroundColor:["#3a92ff","#e8843c"],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:"58%",plugins:{legend:{labels:{color:"#9db0d4",font:{size:10}},position:"bottom"},tooltip:{callbacks:{label:c=>c.label+": "+c.parsed+"%"}}}}});
+}
+function renderPoDetail(d){
+  if(!d||!d.ok){ rows("poDetailRows",`<tr><td colspan="11" class="err">No PO data</td></tr>`); return; }
+  rows("poDetailRows",(d.rows||[]).map(r=>`<tr><td class="k">${r.source||""}</td><td class="k">${r.omc||""}</td><td>${r.terminal||""}</td><td class="n">${kl(r.po_qty_q1)}</td><td class="n">${kl(r.po_qty_q2)}</td><td class="n">${kl(r.po_qty_q3)}</td><td class="n">${kl(r.may_qty)}</td><td class="n">${kl(r.jun_qty)}</td><td class="n">${kl(r.q1_q2_q3_del_qty)}</td><td class="n">${kl(r.po_qty_q1_q2_q3)}</td><td class="n">${kl(r.bal_qty)}</td></tr>`).join("")||`<tr><td colspan="11" class="muted">No rows</td></tr>`);
+}
+function renderTransport(d){
+  if(!d||!d.ok){ ["trIn","trGate","trDel","trTot","trQty","trAmt"].forEach(i=>el(i).textContent="—"); return; }
+  el("trIn").textContent=d.in_transit; el("trGate").textContent=d.at_gate; el("trDel").textContent=d.delivered; el("trTot").textContent=d.total_trucks;
+  el("trQty").textContent=d.qty?Math.round(d.qty).toLocaleString("en-IN"):"—"; el("trAmt").textContent=inr(d.amount);
+  el("trNote").textContent = d.source==="workbook"
+    ? "From the workbook's truck-status block (Delivered / In-Transit / At Gate), wired like the source dashboard."
+    : "Derived from OMC sales by payment status (truck-status block not loaded yet — press Refresh).";
+}
+
+/* ===================== Timeline sidebar ===================== */
+let tlGran="daily";
+async function loadTimeline(){
+  const fy=el("fy").value;
+  let d;
+  try{ d=await (await fetch(`${API}/api/timeline?granularity=${tlGran}&fiscal_year=${encodeURIComponent(fy)}`)).json(); }
+  catch(e){ return; }
+  el("tlCaption").textContent = ({daily:"Latest day",weekly:"Latest week",monthly:"Latest month"})[tlGran];
+  // Same rule as the Daily Sales card: if the selected year has no data,
+  // say so explicitly instead of dashes and an empty chart.
+  if(!(d.points||[]).length){
+    el("tlBig").innerHTML=`<span style="font-size:15px;color:var(--muted)">No data</span>`;
+    const dl0=el("tlDelta"); dl0.textContent="no sales in "+fy; dl0.className="delta";
+    destroy("tl");
+    el("tlList").innerHTML=`<div class="muted" style="padding:6px">No data found for ${esc(fy)}</div>`;
+    return;
+  }
+  el("tlBig").textContent = (d.current===null||d.current===undefined) ? "—" : cr(d.current)+" Cr";
+  const dl=el("tlDelta");
+  if(d.delta_pct===null||d.delta_pct===undefined){ dl.textContent="—"; dl.className="delta"; }
+  else{ const up=d.delta_pct>=0; dl.innerHTML=(up?"▲":"▼")+" "+Math.abs(d.delta_pct)+"% vs prev"; dl.className="delta "+(up?"up":"down"); }
+  destroy("tl");
+  const pts=d.points||[];
+  charts.tl=new Chart(el("tlChart"),{type:"bar",
+    data:{labels:pts.map(x=>x.label),datasets:[{data:pts.map(x=>x.value_cr),
+      backgroundColor:pts.map((_,i)=>i===pts.length-1?"#27b5a6":"#2f4a7d"),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(2)+" Cr"}}},
+      scales:{x:{ticks:{color:"#9db0d4",font:{size:8},maxRotation:0,autoSkip:true},grid:{display:false}},
+        y:{ticks:{color:"#9db0d4",font:{size:9}},grid:{color:"#1b2c4d"}}}}});
+  let html=""; for(let i=pts.length-1;i>=0;i--){ const cur=pts[i].value_cr,prev=i>0?pts[i-1].value_cr:null;
+    let badge=""; if(prev){ const dp=((cur-prev)/prev*100); const up=dp>=0; badge=`<span class="${up?'up':'down'}">${up?'▲':'▼'}${Math.abs(dp).toFixed(0)}%</span>`; }
+    html+=`<div class="r"><span>${esc(pts[i].label)}</span><span class="v">${cr(cur)} ${badge}</span></div>`; }
+  el("tlList").innerHTML=html||`<div class="muted" style="padding:6px">No data</div>`;
+}
+
+/* ===================== Refresh ===================== */
+function setProg(pct,txt){
+  const b=el("refProg"); if(b) b.style.width=Math.max(0,Math.min(100,pct))+"%";
+  if(txt!=null){ const t=el("refProgTxt"); if(t) t.textContent=txt; }
+}
+async function pollProg(){
+  try{
+    const p=await (await fetch(`${API}/api/etl/progress`)).json();
+    if(p && p.total){ setProg(Math.max(3,p.pct), `Processing ${p.done}/${p.total} steps${p.stage&&p.stage!=='done'?' · '+p.stage:''}`); }
+  }catch(e){}
+}
+async function doRefresh(){
+  const btn=el("refreshBtn");
+  btn.disabled=true; el("refIcon").outerHTML=`<span class="spin" id="refIcon"></span>`;
+  toast("Re-reading the Excel workbook…","");
+  setProg(3,"Starting…");
+  const poll=setInterval(pollProg,500);
+  try{
+    const r=await fetch(`${API}/api/refresh`,{method:"POST"});
+    const out=await r.json();
+    if(out.ok){
+      let n=0; const sh=(out.summary&&out.summary.sheets)||{};
+      Object.values(sh).forEach(s=>{ n+=(s.rows_inserted||0)+(s.rows_updated||0); });
+      toast(`Workbook refreshed — ${n} rows processed`,"ok");
+    } else {
+      toast("Refresh failed: "+(out.error||"see server logs"),"bad");
+    }
+  }catch(e){ toast("Refresh request failed: "+e,"bad"); }
+  finally{
+    clearInterval(poll);
+    setProg(100,"Complete ✓");
+    setTimeout(()=>setProg(0,"Idle — press Refresh to re-read the workbook"),3000);
+    btn.disabled=false; const ic=el("refIcon"); if(ic) ic.outerHTML=`<span id="refIcon">⟳</span>`;
+    await loadDashboard(); await loadTimeline(); await loadExplorer();
+  }
+}
+
+/* ===================== Data Explorer ===================== */
+let curTable=null;
+async function loadExplorer(){
+  // tables
+  try{
+    const tbls=await (await fetch(`${API}/api/tables`)).json();
+    el("tblCount").textContent=tbls.length+" tables";
+    el("tableList").innerHTML=tbls.map(t=>
+      `<span class="chip tbl-chip${t.auto?' auto':''}" data-tbl="${esc(t.name)}" title="${(t.columns||[]).join(', ')}">${esc(t.name)} <b>${t.rows==null?'?':t.rows}</b>${t.auto?' ⚡':''}</span>`).join("");
+    el("tableList").querySelectorAll(".tbl-chip").forEach(c=>c.addEventListener("click",()=>selectTable(c.getAttribute("data-tbl"))));
+    if(!curTable && tbls.length){ selectTable((tbls.find(t=>t.name==="sales_invoices")||tbls[0]).name); }
+  }catch(e){ el("tableList").innerHTML=`<span class="err">Could not load tables: ${esc(String(e))}</span>`; }
+  // The AI monitor's findings are no longer shown here — they are written to a
+  // JSON logbook file on the server (logs/etl_agent_log.json) instead.
+}
+async function selectTable(name){
+  curTable=name;
+  el("tableList").querySelectorAll(".tbl-chip").forEach(c=>c.style.outline=c.getAttribute("data-tbl")===name?"2px solid var(--teal)":"none");
+  el("tableView").innerHTML=`<div class="loading">Loading ${esc(name)}…</div>`;
+  try{
+    const d=await (await fetch(`${API}/api/table/${encodeURIComponent(name)}?limit=100`)).json();
+    const cols=d.columns||[];
+    let h=`<div class="muted" style="font-size:11px;margin-bottom:4px">${esc(name)} — ${d.row_count} rows shown</div>`;
+    h+=`<table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+    h+=(d.rows||[]).slice(0,100).map(r=>`<tr>${r.map(v=>`<td>${xcell(v)}</td>`).join("")}</tr>`).join("");
+    el("tableView").innerHTML=h+"</tbody></table>";
+  }catch(e){ el("tableView").innerHTML=`<span class="err">${esc(String(e))}</span>`; }
+}
+function xcell(v){ if(v===null||v===undefined) return '<span class="muted">—</span>'; if(typeof v==="number") return v.toLocaleString("en-IN",{maximumFractionDigits:2}); let s=String(v); if(s.length>40) s=s.slice(0,40)+"…"; return esc(s); }
+
+/* ===================== Chat ===================== */
+let chatHistory=[];
+function onDocClick(e){ const p=el("chatPanel"),b=el("chatBubble"); if(!p.contains(e.target)&&!b.contains(e.target)) closeChat(); }
+function openChat(){ el("chatPanel").classList.add("open"); el("chatInput").focus(); setTimeout(()=>document.addEventListener("click",onDocClick),0); }
+function closeChat(){ el("chatPanel").classList.remove("open"); document.removeEventListener("click",onDocClick); }
+function addMsg(cls,html){ const d=document.createElement("div"); d.className="msg "+cls; d.innerHTML=html; el("chatBody").appendChild(d); el("chatBody").scrollTop=el("chatBody").scrollHeight; return d; }
+async function sendChat(q){
+  q=(q||el("chatInput").value).trim(); if(!q) return; el("chatInput").value="";
+  addMsg("user",esc(q)); const typing=addMsg("bot",`<span class="typing">Thinking…</span>`);
+  let res; try{ res=await (await fetch(`${API}/api/chat`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,history:chatHistory.slice(-6)})})).json(); }
+  catch(e){ typing.innerHTML=`<span class="err">Request failed: ${esc(String(e))}</span>`; return; }
+  if(!res.ok){ typing.innerHTML=esc(res.error||"I couldn't answer that."); return; }
+  chatHistory.push({role:"user",content:q}); chatHistory.push({role:"assistant",content:res.explanation||""});
+  const cid="mini_"+Date.now(); let html=esc(res.explanation||"Here's what I found:");
+  const ch=res.chart||{}; const hasChart=ch.type&&ch.type!=="table"&&(ch.datasets||[]).length;
+  if(hasChart) html+=`<div class="mini"><canvas id="${cid}"></canvas></div>`; else html+=miniTable(res.result);
+  if(res.sql) html+=`<div class="sql">${esc(res.sql)}</div>`;
+  typing.innerHTML=html; if(hasChart) miniChart(cid,ch); el("chatBody").scrollTop=el("chatBody").scrollHeight;
+}
+function miniTable(result){ if(!result||!(result.rows||[]).length) return "";
+  const cols=result.columns||[]; let h=`<table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+  h+=result.rows.slice(0,8).map(r=>`<tr>${r.map(v=>`<td class="n">${typeof v==="number"?v.toLocaleString("en-IN",{maximumFractionDigits:2}):esc(String(v??""))}</td>`).join("")}</tr>`).join(""); return h+"</tbody></table>"; }
+function miniChart(cid,spec){ const PAL=["#27b5a6","#3a92ff","#e8843c","#e9514e","#8a7bf0","#2bb673"];
+  const isPie=spec.type==="donut"; const type=({donut:"doughnut",grouped_bar:"bar",stacked_bar:"bar",progress:"bar",kpi:"bar"})[spec.type]||spec.type;
+  const ds=(spec.datasets||[]).map((d,i)=>({label:d.label,data:d.data,backgroundColor:isPie?d.data.map((_,j)=>PAL[j%PAL.length]):PAL[i%PAL.length],borderColor:PAL[i%PAL.length],borderWidth:2,tension:.3}));
+  new Chart(el(cid),{type:["bar","line","doughnut"].includes(type)?type:"bar",data:{labels:spec.labels||[],datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:isPie||ds.length>1,labels:{color:"#9db0d4",font:{size:9}}}},
+      scales:isPie?{}:{x:{ticks:{color:"#9db0d4",font:{size:9}},grid:{color:"#22335a"}},y:{ticks:{color:"#9db0d4",font:{size:9}},grid:{color:"#22335a"}}}}});
+}
+
+/* ===================== Init ===================== */
+async function init(){
+  const sel=el("fy");
+  // Fiscal years come ONLY from what the data actually contains (the API derives
+  // them from the ingested sheets). Never a guessed/hard-coded list — if there
+  // are no years with data, the selector stays empty.
+  let years=[], def=null;
+  try{
+    const h=await (await fetch(`${API}/api/health`)).json();
+    years=(h.fiscal_years||[]).slice();
+    def=h.default_fiscal_year||years[0]||null;
+  }catch(e){}
+  sel.innerHTML = years.length
+    ? years.map(y=>`<option ${y===def?"selected":""}>${y}</option>`).join("")
+    : `<option value="">No data</option>`;
+  sel.addEventListener("change",()=>{ loadDashboard(); loadTimeline(); });
+  el("refreshBtn").addEventListener("click",doRefresh);
+  // timeline segmented control
+  el("tlSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    el("tlSeg").querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+    tlGran=b.getAttribute("data-g"); loadTimeline();
+  }));
+  // nav active state
+  document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{
+    document.querySelectorAll("nav a").forEach(x=>x.classList.remove("active")); a.classList.add("active");
+  }));
+  // mobile sidebar drawer
+  const side=el("side"), ov=el("sideOverlay");
+  function closeSide(){ side.classList.remove("open"); ov.classList.remove("show"); }
+  el("hamburger").addEventListener("click",()=>{ side.classList.toggle("open"); ov.classList.toggle("show"); });
+  ov.addEventListener("click",closeSide);
+  side.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",closeSide));
+  // chat
+  const bubble=el("chatBubble");
+  bubble.addEventListener("mouseenter",openChat); bubble.addEventListener("click",openChat);
+  el("chatClose").addEventListener("click",closeChat);
+  el("chatSend").addEventListener("click",()=>sendChat());
+  el("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
+  const ex=["Total Ethanol sales this year","Month-wise DDGS sales","Top 10 customers","BPCL paid vs outstanding","Customers overdue beyond 120 days"];
+  el("chatChips").innerHTML=ex.map(e=>`<span class="chip">${e}</span>`).join("");
+  document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ openChat(); sendChat(c.textContent); }));
+  addMsg("bot","Hi! I'm your sales assistant. Ask me anything about sales, OMC payments, customers, or aging — I'll pull it from the database and chart it.");
+
+  loadDashboard(); loadTimeline(); loadExplorer();
+}
+init();
+</script>
+</body>
+</html>

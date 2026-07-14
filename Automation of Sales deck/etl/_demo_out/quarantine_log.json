@@ -1,0 +1,10 @@
+[
+  {
+    "logged_at": "2026-06-17T12:04:47",
+    "sheet_id": "sale_data",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column 'Billing Address' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  }
+]

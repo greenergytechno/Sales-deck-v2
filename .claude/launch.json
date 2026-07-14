@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "salesdash",
+      "runtimeExecutable": "/Users/satya/Downloads/claude sales deck ver 1/Automation of Sales deck/backend/.venv/bin/uvicorn",
+      "runtimeArgs": ["main:app", "--host", "127.0.0.1", "--port", "8000", "--app-dir", "/Users/satya/Downloads/claude sales deck ver 1/Automation of Sales deck/backend"],
+      "port": 8000,
+      "autoPort": false
+    }
+  ]
+}

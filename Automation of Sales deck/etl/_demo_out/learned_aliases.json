@@ -1,0 +1,13 @@
+{
+  "sale_data": {
+    "column_aliases": {
+      "Posting Date": [
+        "Invoice Date"
+      ],
+      "Customer/Vendor Name": [
+        "Party Name"
+      ]
+    },
+    "sheet_aliases": []
+  }
+}

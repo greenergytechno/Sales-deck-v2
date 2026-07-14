@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Environment & secrets
+.env
+*.env
+!.env.example
+
+# Logs
+*.log
+etl_watcher.log
+
+# OS
+.DS_Store
+
+# Word/Office lock files
+~$*

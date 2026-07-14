@@ -1,0 +1,114 @@
+[
+  {
+    "logged_at": "2026-07-02T11:09:59",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column 'Other' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-02T11:09:59",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column 'DDGS & DWGS' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-02T11:09:59",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '-4.0969999999999996e-05' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:51",
+    "sheet_id": "omc_data",
+    "kind": "TYPE_CHANGED",
+    "detail": "Column 'IN CR' type text -> numeric (incompatible).",
+    "suggested_action": "Quarantine rows; alert \u2014 value type no longer loadable.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "receivables",
+    "kind": "TYPE_CHANGED",
+    "detail": "Column 'IN CR' type text -> numeric (incompatible).",
+    "suggested_action": "Quarantine rows; alert \u2014 value type no longer loadable.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column 'C000006' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column 'ANADAPPA LAMANI' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '6864' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '6864' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '#REF!' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '#REF!' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "other_pending",
+    "kind": "COLUMN_REMOVED",
+    "detail": "Column '#REF!' (empty) is gone \u2014 no replacement found by name or data.",
+    "suggested_action": "Quarantine affected rows; alert \u2014 cannot invent missing data.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "mytd",
+    "kind": "TYPE_CHANGED",
+    "detail": "Column 'Cumal' type text -> numeric (incompatible).",
+    "suggested_action": "Quarantine rows; alert \u2014 value type no longer loadable.",
+    "status": "OPEN"
+  },
+  {
+    "logged_at": "2026-07-07T12:35:54",
+    "sheet_id": "mytd",
+    "kind": "TYPE_CHANGED",
+    "detail": "Column 'MTD' type text -> numeric (incompatible).",
+    "suggested_action": "Quarantine rows; alert \u2014 value type no longer loadable.",
+    "status": "OPEN"
+  }
+]
