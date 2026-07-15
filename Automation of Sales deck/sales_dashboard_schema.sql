@@ -197,8 +197,8 @@ CREATE TABLE omc_sales (
     posting_date        DATE          NOT NULL,
     document_no         VARCHAR(50),
     invoice_number      VARCHAR(50)   NOT NULL,
-    po_number           VARCHAR(100),
-    terminal_name       VARCHAR(100),
+    po_number           TEXT,                             -- PO NO holds full addresses; must be TEXT
+    terminal_name       TEXT,                             -- can hold full addresses; must be TEXT
     fiscal_year         VARCHAR(10),
 
     -- Product
